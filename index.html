@@ -1076,17 +1076,16 @@ function tryPending(){
 function signup(edit){
  if(!db)return dialog('회원가입','<p>지금은 서버에 연결되지 않았어요.<br>잠시 뒤 새로고침해 주세요.</p>',[['닫기',close]]);
  if(ME.prof&&!edit)return dialog('회원가입',`<p>이미 <b>${esc(ME.prof.nick)}</b>(으)로 가입했어요. 로그인하세요.</p>`,[['로그인',doLogin],['닫기',close]]);
- const ch=ME.prof?ME.prof.ch:0;
+ const ch=ME.prof?ME.prof.ch:Math.floor(Math.random()*5);
  dialog(edit?'정보 수정':'회원가입',`${ME.id?'':`<p>아이디 (영문 소문자, 숫자 4~16자): <input id="sid" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false"></p>
   <p>비밀번호 (6자 이상): <input id="spw" type="password" autocomplete="new-password"></p>
   <p>비밀번호 확인: <input id="spw2" type="password" autocomplete="new-password"></p><hr style="display:block;border:0;border-top:1px dotted #9aa8c6">`}
   <p>닉네임 (2~10자): <input id="nk" maxlength="10" value="${esc(ME.prof?.nick||'')}"></p>
   <p><b>프로필 사진</b> (말로 쓰여요): <input type="file" id="pf" accept="image/*"> <button id="pfx" type="button">사진 빼기</button></p>
-  <p style="display:flex;align-items:center;gap:10px"><span id="pv">${pc3(SPR[ch],72,'#ffd000')}</span><small>사진은 가운데를 동그랗게 잘라서 써요.<br>사진이 없으면 아래 캐릭터가 말이 돼요.</small></p>
-  <p>캐릭터:</p><div class="pick">${CHN.map((n,i)=>`<label><input type="radio" name="sc" value="${i}" ${i===ch?'checked':''}>${pc3(SPR[i],40)}${n}</label>`).join('')}</div>
+  <p style="display:flex;align-items:center;gap:10px"><span id="pv">${pc3(SPR[ch],72,'#ffd000')}</span><small>사진은 가운데를 동그랗게 잘라서 써요.<br>사진이 없으면 기본 그림이 말이 돼요.</small></p>
   <p style="font-size:12px">비밀번호는 Firebase가 안전하게 보관해요. 잊어버리면 찾을 수 없으니 꼭 기억해 두세요.</p><p id="serr" style="color:#c00000;font-size:12px"></p>`,
   [[edit?'저장':'가입하기',async()=>{
-   const nk=$('nk').value.trim(),c=+document.querySelector('[name=sc]:checked').value,pic=newPic;
+   const nk=$('nk').value.trim(),c=ch,pic=newPic;
    if(nk.length<2)return $('serr').textContent='닉네임을 2자 이상 적어 주세요.';
    if(Object.entries(PROFILES).some(([id,p])=>id!==ME.id&&p.nick===nk))return $('serr').textContent='이미 쓰는 닉네임이에요.';
    let isNew=false;
@@ -1103,13 +1102,12 @@ function signup(edit){
    }catch(e){$('serr').textContent='저장하지 못했어요. 이 페이지에 참여 권한이 없을 수 있어요.'}
   }],['취소',close]]);
  let newPic=okPic(ME.prof?.pic)?ME.prof.pic:null;
- const pv=()=>{$('pv').innerHTML=pc3(newPic||SPR[+document.querySelector('[name=sc]:checked').value],72,'#ffd000')};pv();
+ const pv=()=>{$('pv').innerHTML=pc3(newPic||SPR[ch],72,'#ffd000')};pv();
  if(!ME.prof&&!newPic&&window.__fbPhoto()){const im=new Image();im.crossOrigin='anonymous';
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
    x.fillStyle='#fff';x.fillRect(0,0,96,96);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);const d=c.toDataURL('image/jpeg',.85);
    if(okPic(d)&&!newPic&&$('pv')){newPic=d;pv()}}catch(e){}};
   im.src=window.__fbPhoto().replace(/=s\d+-c$/,'=s192-c')}
- document.querySelectorAll('[name=sc]').forEach(el=>el.onchange=pv);
  $('pfx').onclick=()=>{newPic=null;$('pf').value='';pv()};
  $('pf').onchange=()=>{const f=$('pf').files[0];if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
