@@ -4,4 +4,4 @@
 
 - 서버: Firebase 익명 로그인 + Realtime Database (`fb.js`)
 - 데이터베이스 보안 규칙: `database.rules.json` (Firebase 콘솔 → Realtime Database → 규칙에 붙여 넣기)
-- 호스팅: GitHub Pages (main 브랜치 루트)
+- 호스팅: Firebase Hosting (https://yutnoriworld.web.app). main에 올리면 GitHub Actions가 사이트와 규칙을 자동 배포 (저장소 Secrets의 FIREBASE_SERVICE_ACCOUNT 필요)
