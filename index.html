@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<base href="/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>윷놀이 월드</title>
@@ -354,13 +355,17 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:4px;
 <script>
 {
 const $=id=>document.getElementById(id);
+/* 주소: 웹사이트에서는 방마다 /room/방번호, 연습은 /practice */
+const WEB=!!window.__fbP,URLROOM=(location.pathname.match(/^\/room\/([a-z0-9]{4,12})\/?$/)||[])[1]||null,PATH0=location.pathname;
+function setURL(path){if(!WEB)return;try{if(location.pathname!==path)history.replaceState(null,'',path+location.search)}catch(e){}}
+function mineRoom(rid){try{const c=JSON.parse(localStorage.getItem('yut-cur')||'null'),h=JSON.parse(localStorage.getItem('yut-host')||'null');return c?.rid===rid||h?.rid===rid}catch(e){return false}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wrap=$('wrap');
 function fit(){const sc=Math.min(1,(innerWidth-16)/1200);wrap.style.transform=sc<1?`scale(${sc})`:'';document.body.style.height=sc<1?wrap.offsetHeight*sc+16+'px':''}
 const DPR=()=>Math.min(3,window.devicePixelRatio||1);
 function hi(c,w,h){const d=DPR();c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.scale(d,d);return x}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function show(v){for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit()}
+function show(v){for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?'/':NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
 
 /* ================= 캐릭터 (고해상도 그림) ================= */
 const CHN=['부엉이','정장 코알라','흰 고양이','얼굴 기관차','호킹 박사'];
@@ -564,7 +569,7 @@ function leaveAnim(t,goal){
 }
 let autoSent=0;
 function render(){
- if(!S)return;
+ if(!S)return;if(!NET.on)saveSolo();
  const P=cur(),me=S.wait&&local(S.wait.i);
  const can=new Set(movableNodes());
  S.players.forEach((p,i)=>{
@@ -999,7 +1004,12 @@ function soloSeats(n){const ch=ME.prof?ME.prof.ch:0;return fillAI([{name:ME.logg
 /* ================= 온라인: 방장이 판을 돌리고 친구는 보고 누른다 ================= */
 function bc(topic,data){if(NET.on&&NET.host&&NET.room)NET.room.emit(topic,data).catch(()=>{})}
 let syncT=0;
-function sync(){if(!NET.on||!NET.host||syncT)return;syncT=setTimeout(()=>{syncT=0;if(S&&NET.on)bc('state',{S})},60)}
+function sync(){if(!NET.on||!NET.host||syncT)return;syncT=setTimeout(()=>{syncT=0;if(S&&NET.on)bc('state',{S});saveHost()},60)}
+const HOSTK='yut-host';
+function saveHost(){if(!NET.on||!NET.host||!W)return;try{localStorage.setItem(HOSTK,JSON.stringify({rid:W.rid,title:W.title,n:W.n,ai:W.ai,ban:[...W.ban],S:S&&!$('game').hidden?S:null,at:Date.now()}))}catch(e){}}
+let soloT=0;
+function saveSolo(){if(!WEB||soloT)return;soloT=setTimeout(()=>{soloT=0;try{if(S&&!NET.on&&!$('game').hidden&&S.winner<0)localStorage.setItem('yut-solo',JSON.stringify({S,at:Date.now()}));else localStorage.removeItem('yut-solo')}catch(e){}},300)}
+function resumeGame(s){if(s.phase==='move'&&!s.pending.length)s.phase='idle';s.wait=null;startGame(null,s)}
 function sendAct(d){if(!NET.room||!S||!S.wait)return;NET.room.emit('act',{...d,id:S.wait.id}).catch(()=>{})}
 function onAct(m){
  if(!NET.host||!S||!S.wait)return;const p=S.players[S.wait.i],d=m.data||{};
@@ -1089,7 +1099,7 @@ function doLogin(){
 }
 /* 방 링크(?room=방번호)로 들어온 경우 */
 let PENDING=null;
-{const q=new URLSearchParams(location.search),r=q.get('room');
+{const q=new URLSearchParams(location.search),r=q.get('room')||(URLROOM&&!mineRoom(URLROOM)?URLROOM:null);
  if(r&&/^[a-z0-9]{4,12}$/.test(r)){PENDING=r;sessionStorage.setItem('yut-room',r)}else PENDING=sessionStorage.getItem('yut-room');
  if(r){q.delete('room');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
 function tryPending(){
@@ -1151,12 +1161,29 @@ const CURK='yut-cur';let roomsIn=false,rejoinTried=false;
 function setCur(rid){try{rid?localStorage.setItem(CURK,JSON.stringify({rid,at:Date.now()})):localStorage.removeItem(CURK)}catch(e){}}
 function tryRejoin(){
  if(rejoinTried||NET.on||!roomsIn||!ME.logged||!lobby||!db)return;
- rejoinTried=true;let c=null;try{c=JSON.parse(localStorage.getItem(CURK)||'null')}catch(e){}
- if(!c||!c.rid||Date.now()-c.at>3*36e5)return setCur(null);
- const r=ROOMS.find(x=>x.id===c.rid);
- if(!r||!fresh(r))return setCur(null);
- if(r.host===ME.id){db.doc('rooms/'+r.id).delete().catch(()=>{});return setCur(null)} // 방장이 나가면 방은 이미 닫혔다
+ rejoinTried=true;let c=null,h=null;try{c=JSON.parse(localStorage.getItem(CURK)||'null');h=JSON.parse(localStorage.getItem(HOSTK)||'null')}catch(e){}
+ const rid=URLROOM||c?.rid;if(!rid)return;
+ const r=ROOMS.find(x=>x.id===rid);
+ if(h&&h.rid===rid&&Date.now()-h.at<15*60e3&&(!r||r.host===ME.id))return reHost(h);
+ if(!c||c.rid!==rid||Date.now()-c.at>3*36e5)return; // 내 방이 아니면 초대 링크 처리에 맡긴다
+ if(!r||!fresh(r)){setCur(null);setURL('/');if(URLROOM)dialog('알림','<p>방이 이미 닫혔어요.</p>',[['확인',close]]);return}
+ if(r.host===ME.id){db.doc('rooms/'+r.id).delete().catch(()=>{});return setCur(null)}
  joinRoom(r.id,true);
+}
+function startHB(rid){W.hb=setInterval(()=>{if(NET.on&&NET.host)db.doc('rooms/'+rid).update({at:Date.now(),cnt:humans(),playing:!!S&&!$('game').hidden}).catch(()=>{});hostSeats()},20000)}
+async function reHost(h){
+ close();ac();
+ try{
+  const rid=h.rid;
+  NET={on:true,host:true,rid,hostId:ME.id,room:null,since:Date.now()};
+  W={rid,title:h.title,n:h.n,seats:[{uid:ME.id,ch:ME.prof.ch}],ai:h.ai||[],ban:new Set(h.ban||[])};
+  NET.room=await enterNamed(rid);
+  NET.room.presence({ch:ME.prof.ch}).catch(()=>{});
+  const live=h.S&&Array.isArray(h.S.players)&&h.S.winner<0;
+  await db.doc('rooms/'+rid).set({title:W.title,host:ME.id,n:W.n,cnt:1,playing:!!live,at:Date.now()});
+  startHB(rid);lobby.presence({at:rid}).catch(()=>{});setCur(rid);
+  if(live){resumeGame(h.S);bc('state',{S})}else{show('wait');hostSeats()}
+ }catch(e){leaveRoom(true)}
 }
 function renderRooms(){
  const list=ROOMS.filter(fresh).filter(r=>!qText||String(r.title||'').includes(qText)||nickOf(r.host).includes(qText)).sort((a,b)=>(a.playing-b.playing)||(b.at-a.at));
@@ -1295,12 +1322,12 @@ async function hostRoom(title,n){
  close();ac();
  const rid=Math.random().toString(36).slice(2,8);
  try{
-  NET={on:true,host:true,rid,hostId:ME.id,room:null};
+  NET={on:true,host:true,rid,hostId:ME.id,room:null,since:Date.now()};
   W={rid,title,n,seats:[{uid:ME.id,ch:ME.prof.ch}],ai:[],ban:new Set()};
   NET.room=await enterNamed(rid);
   NET.room.presence({ch:ME.prof.ch}).catch(()=>{});
   await db.doc('rooms/'+rid).set({title,host:ME.id,n,cnt:1,playing:false,at:Date.now()});
-  W.hb=setInterval(()=>{if(NET.on&&NET.host)db.doc('rooms/'+rid).update({at:Date.now(),cnt:humans(),playing:!!S&&!$('game').hidden}).catch(()=>{});hostSeats()},20000);
+  startHB(rid);
   lobby.presence({at:rid}).catch(()=>{});
   setCur(rid);show('wait');hostSeats();
  }catch(e){leaveRoom(true);dialog('방 만들기','<p>방을 만들지 못했어요. 이 페이지에 참여 권한이 없을 수 있어요.</p>',[['닫기',close]])}
@@ -1322,10 +1349,15 @@ async function joinRoom(rid,re){
 function onRoomPeers(c){
  if(!NET.on)return;
  const ids=new Set(c.peers.map(p=>p.by).filter(Boolean));
- if(!NET.host){if(ids.has(NET.hostId))NET.seenHost=true;else if(NET.seenHost)hostGone();return}
+ if(!NET.host){
+  if(ids.has(NET.hostId)){NET.seenHost=true;if(NET.graceT){clearTimeout(NET.graceT);NET.graceT=0;if(!$('wait').hidden)$('wmsg').textContent='방장이 돌아왔어요.'}}
+  else if(NET.seenHost&&!NET.graceT){const rid=NET.rid;NET.graceT=setTimeout(()=>{if(NET.on&&NET.rid===rid){NET.graceT=0;hostGone()}},25000);
+   if(!$('wait').hidden)$('wmsg').textContent='방장 연결이 끊겼어요. 잠시 기다리는 중...';else logL('방장 연결이 끊겼어요. 잠시 기다려요...','sys')}
+  return}
  if(S&&!$('game').hidden){
+  const early=Date.now()-(NET.since||0)<10000;
   S.players.forEach((p,i)=>{if(p.ai&&p.left&&p.uid&&ids.has(p.uid)){p.ai=false;p.left=false;log(`${p.name}님이 돌아왔어요.`,'sys')}
-   else if(!p.ai&&p.uid&&p.uid!==ME.id&&!ids.has(p.uid)){p.ai=true;p.left=true;log(`${p.name}님이 나가서 컴퓨터가 대신해요.`,'sys');
+   else if(!early&&!p.ai&&p.uid&&p.uid!==ME.id&&!ids.has(p.uid)){p.ai=true;p.left=true;log(`${p.name}님이 나가서 컴퓨터가 대신해요.`,'sys');
    if(S.wait&&S.wait.i===i){const a=resolveThrow||resolvePick;resolveThrow=resolvePick=null;stopTimer();a&&a('auto')}}});
   render();bc('state',{S});return;
  }
@@ -1343,11 +1375,11 @@ function hostSeats(){
  const used=new Set(seats.map(s=>s.ch));
  W.ai.forEach((a,k)=>{if(a.ch==null||used.has(a.ch))a.ch=[0,1,2,3,4].find(c=>!used.has(c));used.add(a.ch);seats.push({ai:1,k,ch:a.ch,lv:a.lv})});
  W.seats=seats;
- bc('lobby',{title:W.title,n:W.n,seats,kick:[...W.ban]});renderWait();
+ bc('lobby',{title:W.title,n:W.n,seats,kick:[...W.ban]});renderWait();saveHost();
 }
 function renderWait(){
  if(!W||$('wait').hidden)return;
- $('wtitle').textContent=W.title;$('rlink').value=location.origin+location.pathname+'?room='+W.rid;
+ $('wtitle').textContent=W.title;$('rlink').value=location.origin+'/room/'+W.rid;
  let h='';for(let i=0;i<W.n;i++){const s=W.seats[i];
   const H=NET.host;
   if(s&&s.ai)h+=`<tr><td>${i+1}P</td><td>${pc3(SPR[s.ch],48,FC[i])}</td><td><b>${esc(CHN[s.ch])}</b> (컴퓨터)<br>${H?`난이도 <select data-lv="${s.k}"><option value="easy" ${s.lv==='easy'?'selected':''}>쉬움</option><option value="hard" ${s.lv!=='easy'?'selected':''}>어려움</option></select> <button data-rmai="${s.k}">추방</button>`:'난이도: '+(LVN[s.lv]||'어려움')}</td></tr>`;
@@ -1384,7 +1416,7 @@ $('wstart').onclick=()=>{
 function leaveRoom(quiet){
  if(NET.on&&NET.host){bc('bye',{});if(W)db?.doc('rooms/'+W.rid).delete().catch(()=>{})}
  if(W&&W.hb)clearInterval(W.hb);
- setCur(null);const r=NET.room;NET={on:false,host:true};W=null;gid++;stopTimerL();clearSel();
+ setCur(null);try{localStorage.removeItem(HOSTK);localStorage.removeItem('yut-solo')}catch(e){}if(NET.graceT)clearTimeout(NET.graceT);const r=NET.room;NET={on:false,host:true};W=null;gid++;stopTimerL();clearSel();
  r?.leave().catch(()=>{});lobby?.presence({at:'lobby'}).catch(()=>{});
  S=null;show('home');renderHome();
 }
@@ -1439,8 +1471,9 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S&&!NET.on&&!dlg.open&&!$('game').hidden&&S.winner<0&&S.phase!=='idle'?{S:JSON.parse(JSON.stringify(S))}:{});
 function boot(d){
  addEventListener('resize',fit);
+ if(!(d&&d.S)&&WEB&&PATH0==='/practice'){try{const v=JSON.parse(localStorage.getItem('yut-solo')||'null');if(v&&v.S&&v.S.winner<0&&Date.now()-v.at<864e5)d={S:v.S}}catch(e){}}
  drawBoard();init3d();show('home');renderHome();
- if(d&&d.S&&d.S.players){if(d.S.phase==='move'&&!d.S.pending.length)d.S.phase='idle';d.S.wait=null;startGame(null,d.S)}
+ if(d&&d.S&&d.S.players)resumeGame(d.S);
  connect();
 }
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
