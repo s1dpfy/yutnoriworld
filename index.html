@@ -129,7 +129,11 @@ legend b{color:#fff!important}
 .gh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#ffffff,#d9e2f0 46%,#a9b8d4 50%,#e2e9f4);border-bottom:2px solid #5a6a90}
 .gh h2{margin:0;font-size:18px;color:#1a44b0;text-shadow:1px 1px 0 #fff}
 .gh .sp{margin-left:auto}
-dialog{font-size:12px;min-width:360px;max-width:540px;padding:0;border:1px solid #0a2a7a;box-shadow:0 0 0 3px #b8c4da,0 8px 20px #0007;background:#f8faff}
+dialog:not([open]){display:none}
+dialog[open]{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;z-index:10000;max-height:92vh;overflow:auto;box-sizing:border-box;width:auto;max-width:min(540px,96vw)}
+#dlgbg{position:fixed;inset:0;background:rgba(10,20,50,.35);z-index:9999}
+dialog::backdrop{background:rgba(10,20,50,.35)}
+dialog{font-size:12px;min-width:min(360px,94vw);max-width:540px;padding:0;border:1px solid #0a2a7a;box-shadow:0 0 0 3px #b8c4da,0 8px 20px #0007;background:#f8faff}
 dialog #dt{display:block;padding:5px 10px;color:#fff;background:linear-gradient(#6c9cf0,#2a5ad0 48%,#1a44b0 52%,#4a7ae0);text-shadow:0 1px 1px #001a5a}
 dialog hr{display:none}
 #dc{padding:10px 14px}
@@ -973,7 +977,7 @@ async function connect(){
 function renderHome(){
  const a=$('acct');
  if(ME.logged)a.innerHTML=`<b>${esc(ME.prof.nick)}</b>님 <button id="editb">정보 수정</button> <button id="logoutb">로그아웃</button>`;
- else if(ME.id)a.innerHTML='<button id="joinb" class="gel">가입 마무리하기</button> <button id="logoutb">로그아웃</button>';
+ else if(ME.id)a.innerHTML=`<small>${esc(window.__fbEmail())} 로그인됨</small> <button id="joinb" class="gel">닉네임 정하고 시작하기</button> <button id="logoutb">로그아웃</button>`;
  else a.innerHTML='<button id="loginb" class="gel"><b style="color:#fff">G</b> 구글로 로그인</button>';
  $('loginb')&&($('loginb').onclick=doLogin);$('joinb')&&($('joinb').onclick=()=>signup(false));
  $('editb')&&($('editb').onclick=()=>signup(true));$('logoutb')&&($('logoutb').onclick=()=>window.__fbLogout().then(()=>location.reload()));
@@ -1231,9 +1235,9 @@ function dialog(title,html,btns,canClose=true){
  $('dt').textContent=title;dlg.dataset.c=canClose?'1':'';
  $('dc').innerHTML=html+`<p style="text-align:center;margin:10px 0 0">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join(' ')}</p>`;
  $('dc').querySelectorAll('p>button[data-i]').forEach(el=>el.onclick=()=>btns[+el.dataset.i][1]());
- if(!dlg.open)dlg.showModal();
+ if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','');let bg=document.getElementById('dlgbg');if(!bg){bg=document.createElement('div');bg.id='dlgbg';document.body.appendChild(bg)}bg.hidden=false}}
 }
-function close(){if(dlg.open)dlg.close()}
+function close(){if(dlg.open){try{dlg.close()}catch(e){}dlg.removeAttribute('open')}const bg=document.getElementById('dlgbg');if(bg)bg.hidden=true}
 function guestRec(){let r={g:0,w:0,l:0,best:0};try{r=Object.assign(r,JSON.parse(localStorage.getItem('yut-record')||'{}'))}catch(e){}return r}
 function myRec(){return ME.logged?{g:ME.prof.g|0,w:ME.prof.w|0,l:ME.prof.l|0,best:ME.prof.best|0}:guestRec()}
 function saveRec(){

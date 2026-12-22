@@ -24,7 +24,7 @@ let UID=null;
 const ready=new Promise(res=>{let first=true;onAuthStateChanged(auth,u=>{UID=u&&!u.isAnonymous?u.uid:null;if(first){first=false;res()}})});
 window.__fbLogin=async()=>{
  if(EMU){const e=new URLSearchParams(location.search).get('emuUser')||'tester';
-  return signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:e,email:e+'@example.com',email_verified:true,name:e})))}
+  return signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:e,email:e+'@example.com',email_verified:true,name:'홍 길동 '+e,picture:'https://lh3.googleusercontent.com/a/ACg8ocTEST=s96-c'})))}
  const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
  // 휴대폰, 태블릿은 팝업 대신 구글 로그인 화면으로 이동했다가 돌아온다
  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))return signInWithRedirect(auth,pv);
@@ -35,6 +35,7 @@ window.__fbLogout=()=>signOut(auth);
 getRedirectResult(auth).catch(e=>{window.__fbRedirectErr=e;setTimeout(()=>window.__onFbErr&&window.__onFbErr(e),1500)});
 window.__fbName=()=>auth.currentUser?.displayName||'';
 window.__fbPhoto=()=>auth.currentUser?.photoURL||'';
+window.__fbEmail=()=>auth.currentUser?.email||'구글 계정';
 let offset=0;onValue(ref(rtdb,'.info/serverTimeOffset'),s=>offset=s.val()||0);
 const now=()=>Date.now()+offset;
 const clean=d=>JSON.parse(JSON.stringify(d??null));
