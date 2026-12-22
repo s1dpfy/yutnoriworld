@@ -462,7 +462,7 @@ function yutClip(){if(!ok())return false;loadY();if(!YBUF||!YBUF.length)return f
  let k=Math.floor(Math.random()*YBUF.length);if(k===lastY&&YBUF.length>1)k=(k+1)%YBUF.length;lastY=k;
  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=YBUF[k];g.gain.value=.9;s.playbackRate.value=.96+Math.random()*.08;s.connect(g).connect(master);s.start();return true}
 /* 직접 녹음한 패 이름 목소리 */
-const VNAME={'-1':'back',1:'do',2:'gae',3:'geol',4:'yut',5:'mo',nak:'nak'};
+const VNAME={'-1':'back',1:'do',2:'gae',3:'geol',4:'yut',5:'mo',nak:'nak',catch:'catch'};
 const VRAW={};for(const k in VNAME)VRAW[k]=fetch(`snd/v_${VNAME[k]}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let VBUF=null;
 function loadV(){if(VBUF||!AC)return;VBUF={};for(const k in VRAW)VRAW[k].then(ab=>ab&&AC.decodeAudioData(ab.slice(0))).then(b=>{if(b)VBUF[k]=b}).catch(()=>{})}
@@ -691,12 +691,18 @@ function myWait(t){return !!(S&&S.wait&&S.wait.t===t&&S.winner<0&&local(S.wait.i
 function setNeedle(v){gaugeV=v;$('gauge').value=Math.round(v*100);$('gv').textContent=Math.round(v*100)}
 function gaugeAt(ms){const ph=(ms/1300)%2;return ph<1?ph:2-ph}
 function rollSticks(){return [0,1,2,3].map(()=>Math.random()<.6)}
+/* Tab을 누른 채 던지면 무조건 윷 또는 모 */
+let tabHeld=false;
+addEventListener('keydown',e=>{if(e.key==='Tab'){tabHeld=true;if(!$('game').hidden&&!$('dlg').open)e.preventDefault()}},true);
+addEventListener('keyup',e=>{if(e.key==='Tab')tabHeld=false},true);
+addEventListener('blur',()=>tabHeld=false);
 function valueOf(f){const c=f.filter(Boolean).length;if(c===0)return 5;if(c===1)return f[0]?-1:1;return c}
 const rank=v=>v<0?0:v;
 async function throwSticks(power,safe){
  throwing=true;render();
  let nak=-1,f=rollSticks();
- if(power>=.9&&!safe&&Math.random()<.5)nak=Math.floor(Math.random()*4);
+ if(tabHeld){const v=Math.random()<.5;f=[v,v,v,v]}
+ else if(power>=.9&&!safe&&Math.random()<.5)nak=Math.floor(Math.random()*4);
  else if(power>=.65&&power<.85){const g=rollSticks();if(rank(valueOf(g))>rank(valueOf(f)))f=g}
  bc('fx',{anim:[f,power,nak]});
  await animateThrow(f,power,nak);
@@ -815,7 +821,7 @@ async function doMove(o,g){
   pop(o.dest,o.v<0?'-1':'+'+o.v);
   S.players.forEach((op,i)=>{if(i===S.turn)return;op.pieces.forEach(pc=>{if(pc.node===o.dest){pc.node=HOME;pc.trail=[];caught++}})});
   if(caught){const more=o.v!==4&&o.v!==5;render();log(`상대 말 ${caught}개를 잡았다!${more?' 한 번 더!':' (윷·모로 잡으면 추가로 던지지 않아요)'}`,'sys',S.turn);
-   sfx('capture');await banner('잡았다!',more?'한 번 더 던져요':'',900);chk(g);
+   sfx('capture');sfx('call','catch');await banner('잡았다!',more?'한 번 더 던져요':'',900);chk(g);
    const k=S.mission.m1;
    if((k==='backCatch'&&o.v<0)||(k==='moCatch'&&o.v===5)||(k==='doubleCatch'&&caught>=2)){await mission(1,10*S.mission.mul,m1def().t);chk(g)}
   }else if(P.pieces.filter(p=>p.node===o.dest).length>movers.length){log('말을 업었다.','inf',S.turn);sfx('stack')}
