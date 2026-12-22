@@ -1,6 +1,6 @@
 // 윷놀이 월드: Firebase(익명 로그인 + Realtime Database)로 claude.use('db'|'user'|'room')와 같은 모양의 API를 만든다
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,connectAuthEmulator,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signInWithCredential,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,onAuthStateChanged,connectAuthEmulator,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signInWithCredential,signOut,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,push,onChildAdded,query,orderByChild,startAt,onDisconnect,serverTimestamp,connectDatabaseEmulator} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
 const cfg={
@@ -28,6 +28,7 @@ window.__fbLogin=async()=>{
  catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return signInWithRedirect(auth,pv);throw e}
 };
 window.__fbLogout=()=>signOut(auth);
+getRedirectResult(auth).catch(e=>{window.__fbRedirectErr=e;setTimeout(()=>window.__onFbErr&&window.__onFbErr(e),1500)});
 window.__fbName=()=>auth.currentUser?.displayName||'';
 window.__fbPhoto=()=>auth.currentUser?.photoURL||'';
 let offset=0;onValue(ref(rtdb,'.info/serverTimeOffset'),s=>offset=s.val()||0);

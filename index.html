@@ -985,10 +985,24 @@ function renderHome(){
 function doLogin(){
  if(!db)return dialog('로그인','<p>지금은 서버에 연결되지 않았어요.<br>잠시 뒤 새로고침해 주세요.</p>',[['닫기',close]]);
  if(ME.id){if(!ME.prof)signup(false);return}
- window.__fbLogin().then(r=>{if(r!==undefined)location.reload()}).catch(e=>{
-  const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
-  dialog('로그인',`<p>구글 로그인에 실패했어요.</p><p style="font-size:11px;color:#888">${esc(c||String(e))}</p>`,[['닫기',close]])});
+ const ua=navigator.userAgent,inApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+ if(inApp){const url=location.href,android=/Android/i.test(ua),kakao=/KAKAOTALK/i.test(ua);
+  return dialog('로그인',`<p>앱 안의 브라우저에서는 구글이 로그인을 막아요.<br><b>크롬</b>이나 <b>사파리</b>로 열어 주세요.</p>
+   <p><input id="ourl" readonly value="${esc(url)}" style="width:95%" onclick="this.select()"></p>
+   <p style="font-size:11px;color:#5a6a90">${kakao?'카카오톡: 오른쪽 아래 ⋮ 또는 ↗ 버튼 → "다른 브라우저로 열기"':'오른쪽 위 메뉴 → "다른 브라우저로 열기"'}</p>`,
+   [[kakao?'크롬/사파리로 열기':'주소 복사',()=>{if(kakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url)}
+     else if(android){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'}
+     else{navigator.clipboard?.writeText(url);$('ourl').select()}}],['닫기',close]])}
+ note('구글 로그인 창을 여는 중...');
+ window.__fbLogin().then(r=>{note('');if(r!==undefined)location.reload()}).catch(e=>{note('');
+  const c=e&&e.code||'',why={'auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 눌러 주세요.','auth/cancelled-popup-request':'로그인 창이 닫혔어요. 다시 눌러 주세요.',
+   'auth/popup-blocked':'브라우저가 로그인 창(팝업)을 막았어요. 주소창 오른쪽에서 팝업을 허용해 주세요.','auth/unauthorized-domain':'이 주소는 로그인이 허용되지 않았어요.',
+   'auth/operation-not-allowed':'구글 로그인이 아직 꺼져 있어요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.',
+   'auth/web-storage-unsupported':'브라우저의 쿠키/저장소가 막혀 있어요. 시크릿 모드라면 일반 창으로 열어 주세요.'}[c]||'구글 로그인에 실패했어요.';
+  dialog('로그인',`<p>${why}</p><p style="font-size:11px;color:#888">오류 코드: ${esc(c||String(e&&e.message||e))}</p>`,[['다시 시도',()=>{close();doLogin()}],['닫기',close]])});
 }
+window.__onFbErr=e=>dialog('로그인',`<p>구글 로그인에 실패했어요.</p><p style="font-size:11px;color:#888">오류 코드: ${esc(e&&e.code||String(e))}</p>`,[['다시 시도',()=>{close();doLogin()}],['닫기',close]]);
+if(window.__fbRedirectErr)setTimeout(()=>window.__onFbErr(window.__fbRedirectErr),1500);
 /* 방 링크(?room=방번호)로 들어온 경우 */
 let PENDING=null;
 {const q=new URLSearchParams(location.search),r=q.get('room');
