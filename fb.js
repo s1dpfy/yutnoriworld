@@ -1,6 +1,6 @@
 // 윷놀이 월드: Firebase(익명 로그인 + Realtime Database)로 claude.use('db'|'user'|'room')와 같은 모양의 API를 만든다
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,connectAuthEmulator,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signInWithCredential,signOut,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,onAuthStateChanged,connectAuthEmulator,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,push,onChildAdded,query,orderByChild,startAt,onDisconnect,serverTimestamp,connectDatabaseEmulator} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
 const cfg={
@@ -20,22 +20,17 @@ const app=initializeApp(cfg),auth=getAuth(app),rtdb=getDatabase(app);
 if(EMU){connectAuthEmulator(auth,`http://${EMU}:9099`,{disableWarnings:true});connectDatabaseEmulator(rtdb,EMU,9000)}
 
 let UID=null;
-// 구글 로그인만 쓴다. 로그인 전에도 방 목록, 방명록 같은 공개 정보는 볼 수 있다
-const ready=new Promise(res=>{let first=true;onAuthStateChanged(auth,u=>{UID=u&&!u.isAnonymous?u.uid:null;if(first){first=false;res()}})});
-window.__fbLogin=async()=>{
- if(EMU){const e=new URLSearchParams(location.search).get('emuUser')||'tester';
-  return signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:e,email:e+'@example.com',email_verified:true,name:'홍 길동 '+e,picture:'https://lh3.googleusercontent.com/a/ACg8ocTEST=s96-c'})))}
- const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
- // 휴대폰, 태블릿은 팝업 대신 구글 로그인 화면으로 이동했다가 돌아온다
- if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))return signInWithRedirect(auth,pv);
- try{return await signInWithPopup(auth,pv)}
- catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return signInWithRedirect(auth,pv);throw e}
-};
+// 아이디/비밀번호 로그인. 아이디는 Firebase 안에서 '아이디@id.yutnoriworld.app' 꼴의 이메일로 바꿔 쓴다
+const DOM='@id.yutnoriworld.app';
+const ready=new Promise(res=>{let first=true;onAuthStateChanged(auth,u=>{
+ UID=u&&u.providerData.some(p=>p.providerId==='password')?u.uid:null;
+ if(u&&!UID)signOut(auth); // 예전 구글/익명 로그인은 정리
+ if(first){first=false;res()}})});
+window.__fbSignIn=(id,pw)=>signInWithEmailAndPassword(auth,id+DOM,pw);
+window.__fbSignUp=async(id,pw)=>{const c=await createUserWithEmailAndPassword(auth,id+DOM,pw);UID=c.user.uid;return UID};
 window.__fbLogout=()=>signOut(auth);
-getRedirectResult(auth).catch(e=>{window.__fbRedirectErr=e;setTimeout(()=>window.__onFbErr&&window.__onFbErr(e),1500)});
-window.__fbName=()=>auth.currentUser?.displayName||'';
-window.__fbPhoto=()=>auth.currentUser?.photoURL||'';
-window.__fbEmail=()=>auth.currentUser?.email||'구글 계정';
+window.__fbName=()=>'';window.__fbPhoto=()=>'';
+window.__fbEmail=()=>(auth.currentUser?.email||'').split('@')[0];
 let offset=0;onValue(ref(rtdb,'.info/serverTimeOffset'),s=>offset=s.val()||0);
 const now=()=>Date.now()+offset;
 const clean=d=>JSON.parse(JSON.stringify(d??null));
