@@ -13,6 +13,8 @@ const cfg={
  appId:"1:286919479663:web:46504e99bb26ed1c75d89a"
 };
 const EMU=new URLSearchParams(location.search).get('emu');
+// 사이트와 같은 주소로 로그인해야 사파리, 휴대폰에서도 막히지 않는다
+if(/^yutnoriworld\.(web\.app|firebaseapp\.com)$/.test(location.hostname))cfg.authDomain=location.hostname;
 if(EMU)cfg.databaseURL=`http://${EMU}:9000/?ns=yutnoriworld`;
 const app=initializeApp(cfg),auth=getAuth(app),rtdb=getDatabase(app);
 if(EMU){connectAuthEmulator(auth,`http://${EMU}:9099`,{disableWarnings:true});connectDatabaseEmulator(rtdb,EMU,9000)}
@@ -24,6 +26,8 @@ window.__fbLogin=async()=>{
  if(EMU){const e=new URLSearchParams(location.search).get('emuUser')||'tester';
   return signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:e,email:e+'@example.com',email_verified:true,name:e})))}
  const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+ // 휴대폰, 태블릿은 팝업 대신 구글 로그인 화면으로 이동했다가 돌아온다
+ if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))return signInWithRedirect(auth,pv);
  try{return await signInWithPopup(auth,pv)}
  catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return signInWithRedirect(auth,pv);throw e}
 };
