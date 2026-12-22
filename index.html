@@ -426,7 +426,7 @@ function drawBoard(){
 /* ================= 소리: 나무 부딪는 소리와 박수 (멜로디 없음) ================= */
 let AC=null,noiseBuf=null,master=null,soundOn=true;
 function ac(){if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;noiseBuf=AC.createBuffer(1,n,n);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
- master=AC.createDynamicsCompressor();master.connect(AC.destination)}catch(e){}if(AC){loadY();loadV();if(AC.state==='suspended')AC.resume()}return AC}
+ /* 전체 소리 200%: 2배로 키우고, 찢어지지 않게 리미터로 막는다 */const lim=AC.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;lim.connect(AC.destination);master=AC.createGain();master.gain.value=2;master.connect(lim)}catch(e){}if(AC){loadY();loadV();if(AC.state==='suspended')AC.resume()}return AC}
 const ok=()=>soundOn&&ac()&&AC.state!=='closed';
 const rnd=(a,b)=>a+Math.random()*(b-a);
 // 짧은 충격을 좁은 대역 필터 몇 개에 통과시켜 나무가 울리는 소리를 만든다
@@ -466,7 +466,7 @@ const VNAME={'-1':'back',1:'do',2:'gae',3:'geol',4:'yut',5:'mo',nak:'nak'};
 const VRAW={};for(const k in VNAME)VRAW[k]=fetch(`snd/v_${VNAME[k]}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 let VBUF=null;
 function loadV(){if(VBUF||!AC)return;VBUF={};for(const k in VRAW)VRAW[k].then(ab=>ab&&AC.decodeAudioData(ab.slice(0))).then(b=>{if(b)VBUF[k]=b}).catch(()=>{})}
-function voice(k){if(!ok())return;loadV();const b=VBUF&&VBUF[k];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1;s.connect(g).connect(AC.destination);s.start()}
+function voice(k){if(!ok())return;loadV();const b=VBUF&&VBUF[k];if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1;s.connect(g).connect(master);s.start()}
 function playL(name,a){if(!ok())return;try{SND[name](a??1)}catch(e){}}
 function sfx(name,a){playL(name,a);bc('fx',{snd:[name,a??1]})}
 
@@ -903,7 +903,7 @@ $('auto').onchange=e=>{auto=e.target.checked;
  if(S)render()};
 $('snd').onchange=e=>{soundOn=e.target.checked;$('sndm').textContent=soundOn?'소리 끄기':'소리 켜기';bgmSync()};
 /* 배경음: 첫 터치/클릭 뒤부터 반복 재생 (브라우저가 자동 재생을 막기 때문) */
-const BGM=new Audio('snd/bgm.mp3');BGM.loop=true;BGM.volume=.28;BGM.preload='none';window.__bgm=BGM;
+const BGM=new Audio('snd/bgm.mp3');BGM.loop=true;BGM.volume=1;BGM.preload='none';window.__bgm=BGM;
 let bgmOn=localStorage.getItem('yut-bgm')!=='0',bgmTouched=false;
 function bgmSync(){$('bgmc').checked=bgmOn;$('bgmm').textContent=bgmOn?'배경음 끄기':'배경음 켜기';
  if(bgmOn&&soundOn&&bgmTouched&&!document.hidden)BGM.play().catch(()=>{});else BGM.pause()}
