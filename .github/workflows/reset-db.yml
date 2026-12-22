@@ -1,0 +1,17 @@
+name: DB 초기화 (손으로만 실행)
+on:
+  workflow_dispatch:
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 서비스 계정 키 준비
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+      - name: Realtime Database 전체 삭제
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          npx --yes firebase-tools@13 database:remove / --force --project yutnoriworld --instance yutnoriworld-default-rtdb
+          npx --yes firebase-tools@13 database:get / --project yutnoriworld --instance yutnoriworld-default-rtdb
