@@ -447,7 +447,7 @@ function drawBoard(){
 /* ================= 소리: 나무 부딪는 소리와 박수 (멜로디 없음) ================= */
 let AC=null,noiseBuf=null,master=null,soundOn=true;
 function ac(){if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;noiseBuf=AC.createBuffer(1,n,n);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
- /* 전체 소리 200%: 2배로 키우고, 찢어지지 않게 리미터로 막는다 */const lim=AC.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;lim.connect(AC.destination);master=AC.createGain();master.gain.value=2;master.connect(lim)}catch(e){}if(AC){loadY();loadV();if(AC.state==='suspended')AC.resume()}return AC}
+ /* 전체 소리 400% (배경음 제외): 4배로 키우고, 찢어지지 않게 리미터로 막는다 */const lim=AC.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;lim.connect(AC.destination);master=AC.createGain();master.gain.value=4;master.connect(lim)}catch(e){}if(AC){loadY();loadV();if(AC.state==='suspended')AC.resume()}return AC}
 const ok=()=>soundOn&&ac()&&AC.state!=='closed';
 const rnd=(a,b)=>a+Math.random()*(b-a);
 // 짧은 충격을 좁은 대역 필터 몇 개에 통과시켜 나무가 울리는 소리를 만든다
@@ -1019,7 +1019,7 @@ async function connect(){
  db.collection('profiles').onSnapshot(s=>{PROFILES={};s.docs.forEach(d=>PROFILES[d.id]=d.data());
   ME.prof=ME.id&&PROFILES[ME.id]||null;ME.logged=!!ME.prof;renderHome();renderWait();
   if(ME.id&&!ME.prof&&!window.__askedSignup){window.__askedSignup=1;signup(false)}tryPending()},()=>{});
- db.collection('rooms').onSnapshot(s=>{ROOMS=s.docs.map(d=>({id:d.id,...d.data()}));window.__roomsIn=1;renderRooms();tryPending()},()=>{});
+ db.collection('rooms').onSnapshot(s=>{ROOMS=s.docs.map(d=>({id:d.id,...d.data()}));roomsIn=true;window.__roomsIn=1;renderRooms();tryPending();tryRejoin()},()=>{});
  if(ME.id)db.doc('friends/'+ME.id).onSnapshot(s=>{FRIENDS=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];renderFriends();renderWait();syncReq()},()=>{});
  db.collection('requests').onSnapshot(s=>{REQ={};s.docs.forEach(d=>REQ[d.id]=d.data()||{});syncReq();renderFriends();renderInbox()},()=>{});
  if(lobby){
@@ -1040,7 +1040,7 @@ function renderHome(){
  $('meb').innerHTML=ME.logged?`<div style="float:left;margin:0 10px 6px 0">${pc3(picOf({uid:ME.id,ch:ME.prof.ch}),56,'#ffd000')}</div><b>${esc(ME.prof.nick)}</b><br>말: ${okPic(ME.prof.pic)?'프로필 사진':CHN[ME.prof.ch]||'-'}<br>
    전적: ${r.g}전 ${r.w}승 ${r.l}패<br>승률: ${r.g?Math.round(r.w/r.g*100)+'%':'-'}<br>최고 점수: ${r.best}`
   :`<p style="margin:0;font-size:12px">로그인하면 친구와 함께 할 수 있어요.</p><p style="margin:6px 0 0;font-size:12px">손님 전적: ${r.g}전 ${r.w}승 ${r.l}패</p>`;
- renderRooms();renderFriends();renderFame();renderGB();renderInbox();
+ renderRooms();renderFriends();renderFame();renderGB();renderInbox();tryRejoin();
 }
 const IDRE=/^[a-z0-9_]{4,16}$/;
 function authWhy(e){const c=e&&e.code||'';return ({'auth/invalid-credential':'아이디나 비밀번호가 틀렸어요.','auth/wrong-password':'아이디나 비밀번호가 틀렸어요.','auth/user-not-found':'아이디나 비밀번호가 틀렸어요.','auth/invalid-login-credentials':'아이디나 비밀번호가 틀렸어요.',
@@ -1118,6 +1118,18 @@ function signup(edit){
   im.onerror=()=>{$('serr').textContent='사진을 읽지 못했어요.'};im.src=u};
 }
 const fresh=r=>Date.now()-(+r.at||0)<75000;
+/* 새로고침하거나 나갔다 와도 하던 방(게임)으로 다시 들어가기 */
+const CURK='yut-cur';let roomsIn=false,rejoinTried=false;
+function setCur(rid){try{rid?localStorage.setItem(CURK,JSON.stringify({rid,at:Date.now()})):localStorage.removeItem(CURK)}catch(e){}}
+function tryRejoin(){
+ if(rejoinTried||NET.on||!roomsIn||!ME.logged||!lobby||!db)return;
+ rejoinTried=true;let c=null;try{c=JSON.parse(localStorage.getItem(CURK)||'null')}catch(e){}
+ if(!c||!c.rid||Date.now()-c.at>3*36e5)return setCur(null);
+ const r=ROOMS.find(x=>x.id===c.rid);
+ if(!r||!fresh(r))return setCur(null);
+ if(r.host===ME.id){db.doc('rooms/'+r.id).delete().catch(()=>{});return setCur(null)} // 방장이 나가면 방은 이미 닫혔다
+ joinRoom(r.id,true);
+}
 function renderRooms(){
  const list=ROOMS.filter(fresh).filter(r=>!qText||String(r.title||'').includes(qText)||nickOf(r.host).includes(qText)).sort((a,b)=>(a.playing-b.playing)||(b.at-a.at));
  $('qinfo').textContent=qText?`"${qText}" 검색 결과 ${list.length}개`:'';
@@ -1262,13 +1274,13 @@ async function hostRoom(title,n){
   await db.doc('rooms/'+rid).set({title,host:ME.id,n,cnt:1,playing:false,at:Date.now()});
   W.hb=setInterval(()=>{if(NET.on&&NET.host)db.doc('rooms/'+rid).update({at:Date.now(),cnt:humans(),playing:!!S&&!$('game').hidden}).catch(()=>{});hostSeats()},20000);
   lobby.presence({at:rid}).catch(()=>{});
-  show('wait');hostSeats();
+  setCur(rid);show('wait');hostSeats();
  }catch(e){leaveRoom(true);dialog('방 만들기','<p>방을 만들지 못했어요. 이 페이지에 참여 권한이 없을 수 있어요.</p>',[['닫기',close]])}
 }
-async function joinRoom(rid){
+async function joinRoom(rid,re){
  if(!ME.logged)return dialog('입장','<p>먼저 로그인해 주세요.</p>',[['로그인',doLogin],['닫기',close]]);
  const r=ROOMS.find(x=>x.id===rid);if(!r||!lobby)return;
- if(r.playing)return dialog('입장','<p>이미 게임 중인 방이에요.</p>',[['닫기',close]]);
+ if(r.playing&&!re)return dialog('입장','<p>이미 게임 중인 방이에요.</p>',[['닫기',close]]);
  close();ac();
  try{
   NET={on:true,host:false,rid,hostId:r.host,room:null,seenHost:false};
@@ -1276,7 +1288,7 @@ async function joinRoom(rid){
   NET.room=await enterNamed(rid);
   NET.room.presence({ch:ME.prof.ch}).catch(()=>{});
   lobby.presence({at:rid}).catch(()=>{});
-  show('wait');renderWait();$('wmsg').textContent='방장을 기다리는 중...';
+  setCur(rid);show('wait');renderWait();$('wmsg').textContent=re?'하던 방으로 돌아왔어요. 방장을 기다리는 중...':'방장을 기다리는 중...';
  }catch(e){leaveRoom(true);dialog('입장','<p>방에 들어가지 못했어요.</p>',[['닫기',close]])}
 }
 function onRoomPeers(c){
@@ -1284,7 +1296,8 @@ function onRoomPeers(c){
  const ids=new Set(c.peers.map(p=>p.by).filter(Boolean));
  if(!NET.host){if(ids.has(NET.hostId))NET.seenHost=true;else if(NET.seenHost)hostGone();return}
  if(S&&!$('game').hidden){
-  S.players.forEach((p,i)=>{if(!p.ai&&p.uid&&p.uid!==ME.id&&!ids.has(p.uid)){p.ai=true;log(`${p.name}님이 나가서 컴퓨터가 대신해요.`,'sys');
+  S.players.forEach((p,i)=>{if(p.ai&&p.left&&p.uid&&ids.has(p.uid)){p.ai=false;p.left=false;log(`${p.name}님이 돌아왔어요.`,'sys')}
+   else if(!p.ai&&p.uid&&p.uid!==ME.id&&!ids.has(p.uid)){p.ai=true;p.left=true;log(`${p.name}님이 나가서 컴퓨터가 대신해요.`,'sys');
    if(S.wait&&S.wait.i===i){const a=resolveThrow||resolvePick;resolveThrow=resolvePick=null;stopTimer();a&&a('auto')}}});
   render();bc('state',{S});return;
  }
@@ -1343,7 +1356,7 @@ $('wstart').onclick=()=>{
 function leaveRoom(quiet){
  if(NET.on&&NET.host){bc('bye',{});if(W)db?.doc('rooms/'+W.rid).delete().catch(()=>{})}
  if(W&&W.hb)clearInterval(W.hb);
- const r=NET.room;NET={on:false,host:true};W=null;gid++;stopTimerL();clearSel();
+ setCur(null);const r=NET.room;NET={on:false,host:true};W=null;gid++;stopTimerL();clearSel();
  r?.leave().catch(()=>{});lobby?.presence({at:'lobby'}).catch(()=>{});
  S=null;show('home');renderHome();
 }
