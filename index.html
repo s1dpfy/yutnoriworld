@@ -236,6 +236,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:4px;
   <div id="menuw"><ul id="menu" hidden>
    <li><button data-m="rules">게임 규칙</button></li>
    <li><button data-m="sound" id="sndm">소리 끄기</button></li>
+   <li><button data-m="bgm" id="bgmm">배경음 끄기</button></li>
    <li><button data-m="rec">나의 전적</button></li>
   </ul><button id="hamb" title="메뉴" style="font-size:18px;width:40px;height:32px;padding:0">☰</button></div>
  </td>
@@ -305,7 +306,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]){border-radius:4px;
    <div class="trow"><span>세기</span><span id="gv">0</span><small>65~85 좋음 · 90↑ 낙 위험</small></div>
    <meter id="gauge" min="0" max="100" low="65" high="86" optimum="75" value="0"></meter>
    <button id="throw" class="gel" disabled>던지기 (Space)</button>
-   <div class="topt"><label><input type="checkbox" id="auto">자동 진행</label><label><input type="checkbox" id="nonak">낙 방지</label><label><input type="checkbox" id="snd" checked>소리</label></div>
+   <div class="topt"><label><input type="checkbox" id="auto">자동 진행</label><label><input type="checkbox" id="nonak">낙 방지</label><label><input type="checkbox" id="snd" checked>소리</label><label><input type="checkbox" id="bgmc" checked>배경음</label></div>
   </fieldset>
  </td>
 </tr>
@@ -900,7 +901,18 @@ async function gameLoop(g,resume){
 $('auto').onchange=e=>{auto=e.target.checked;
  if(auto&&NET.host&&(resolveThrow||resolvePick)){stopTimer();const a=resolveThrow||resolvePick;resolveThrow=resolvePick=null;clearSel();a('auto')}
  if(S)render()};
-$('snd').onchange=e=>{soundOn=e.target.checked;$('sndm').textContent=soundOn?'소리 끄기':'소리 켜기'};
+$('snd').onchange=e=>{soundOn=e.target.checked;$('sndm').textContent=soundOn?'소리 끄기':'소리 켜기';bgmSync()};
+/* 배경음: 첫 터치/클릭 뒤부터 반복 재생 (브라우저가 자동 재생을 막기 때문) */
+const BGM=new Audio('snd/bgm.mp3');BGM.loop=true;BGM.volume=.28;BGM.preload='none';window.__bgm=BGM;
+let bgmOn=localStorage.getItem('yut-bgm')!=='0',bgmTouched=false;
+function bgmSync(){$('bgmc').checked=bgmOn;$('bgmm').textContent=bgmOn?'배경음 끄기':'배경음 켜기';
+ if(bgmOn&&soundOn&&bgmTouched&&!document.hidden)BGM.play().catch(()=>{});else BGM.pause()}
+function setBgm(v){bgmOn=v;try{localStorage.setItem('yut-bgm',v?'1':'0')}catch(e){}bgmSync()}
+$('bgmc').onchange=e=>setBgm(e.target.checked);
+addEventListener('pointerdown',()=>{if(!bgmTouched){bgmTouched=true;bgmSync()}},{capture:true});
+addEventListener('keydown',()=>{if(!bgmTouched){bgmTouched=true;bgmSync()}},{capture:true});
+document.addEventListener('visibilitychange',bgmSync);
+bgmSync();
 
 function resetGameVars(){gid++;resolvePick=null;resolveThrow=null;busy=false;throwing=false;stopTimerL();selNode=null;$('log').innerHTML='';builtSig=''}
 function startGame(seats,restored){
@@ -1117,7 +1129,7 @@ $('gbt').onkeydown=e=>{if(e.key==='Enter')$('gbb').click()};
 $('hamb').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
 addEventListener('click',()=>$('menu').hidden=true);
 $('menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;
- if(m==='rules')rules();if(m==='sound'){$('snd').checked=!$('snd').checked;$('snd').onchange({target:$('snd')})}
+ if(m==='rules')rules();if(m==='sound'){$('snd').checked=!$('snd').checked;$('snd').onchange({target:$('snd')})}if(m==='bgm')setBgm(!bgmOn);
  if(m==='rec'){const r=myRec();dialog('나의 전적',`<table><tr><th>판 수</th><th>승</th><th>패</th><th>승률</th><th>최고 점수</th></tr><tr><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td>${r.g?Math.round(r.w/r.g*100)+'%':'-'}</td><td>${r.best}</td></tr></table>`,[['닫기',close]])}};
 $('solo').onclick=()=>dialog('컴퓨터와 연습',`<p>인원:
   <label><input type="radio" name="pn" value="2">2인</label> <label><input type="radio" name="pn" value="3">3인</label> <label><input type="radio" name="pn" value="4" checked>4인</label></p>`,
