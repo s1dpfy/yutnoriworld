@@ -1,6 +1,6 @@
 // 윷놀이 월드: Firebase(익명 로그인 + Realtime Database)로 claude.use('db'|'user'|'room')와 같은 모양의 API를 만든다
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged,connectAuthEmulator} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,onAuthStateChanged,connectAuthEmulator,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signInWithCredential,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,push,onChildAdded,query,orderByChild,startAt,onDisconnect,serverTimestamp,connectDatabaseEmulator} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
 const cfg={
@@ -18,10 +18,18 @@ const app=initializeApp(cfg),auth=getAuth(app),rtdb=getDatabase(app);
 if(EMU){connectAuthEmulator(auth,`http://${EMU}:9099`,{disableWarnings:true});connectDatabaseEmulator(rtdb,EMU,9000)}
 
 let UID=null;
-const ready=new Promise((res,rej)=>{
- onAuthStateChanged(auth,u=>{if(u){UID=u.uid;res()}});
- signInAnonymously(auth).catch(rej);
-});
+// 구글 로그인만 쓴다. 로그인 전에도 방 목록, 방명록 같은 공개 정보는 볼 수 있다
+const ready=new Promise(res=>{let first=true;onAuthStateChanged(auth,u=>{UID=u&&!u.isAnonymous?u.uid:null;if(first){first=false;res()}})});
+window.__fbLogin=async()=>{
+ if(EMU){const e=new URLSearchParams(location.search).get('emuUser')||'tester';
+  return signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:e,email:e+'@example.com',email_verified:true,name:e})))}
+ const pv=new GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+ try{return await signInWithPopup(auth,pv)}
+ catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return signInWithRedirect(auth,pv);throw e}
+};
+window.__fbLogout=()=>signOut(auth);
+window.__fbName=()=>auth.currentUser?.displayName||'';
+window.__fbPhoto=()=>auth.currentUser?.photoURL||'';
 let offset=0;onValue(ref(rtdb,'.info/serverTimeOffset'),s=>offset=s.val()||0);
 const now=()=>Date.now()+offset;
 const clean=d=>JSON.parse(JSON.stringify(d??null));
@@ -71,6 +79,6 @@ let lobby=null;
 window.__fbUse=async n=>{await ready;
  if(n==='db')return db;
  if(n==='user')return {id:async()=>UID};
- if(n==='room'){if(!lobby)lobby=mkRoom('lobby');return lobby}
+ if(n==='room'){if(!UID)return null;if(!lobby)lobby=mkRoom('lobby');return lobby}
  return null};
 window.__fbResolve&&window.__fbResolve();

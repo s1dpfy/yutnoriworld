@@ -1,7 +1,7 @@
 {
   "rules": {
     "profiles": {
-      ".read": "auth != null",
+      ".read": true,
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.child('nick').isString() && newData.child('nick').val().length >= 2 && newData.child('nick').val().length <= 10 && (!newData.child('pic').exists() || (newData.child('pic').isString() && newData.child('pic').val().length < 24000 && newData.child('pic').val().beginsWith('data:image/jpeg;base64,')))"
@@ -9,18 +9,24 @@
     },
     "friends": {
       ".read": "auth != null",
-      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
     },
     "rooms": {
-      ".read": "auth != null",
-      "$rid": { ".write": "auth != null" }
+      ".read": true,
+      "$rid": {
+        ".write": "auth != null"
+      }
     },
     "visits": {
-      ".read": "auth != null",
-      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
     },
     "guestbook": {
-      ".read": "auth != null",
+      ".read": true,
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 60"
@@ -29,13 +35,17 @@
     "pres": {
       "$chan": {
         ".read": "auth != null",
-        "$uid": { ".write": "auth != null && auth.uid === $uid" }
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
       }
     },
     "msg": {
       "$chan": {
         ".read": "auth != null",
-        ".indexOn": ["t"],
+        ".indexOn": [
+          "t"
+        ],
         "$id": {
           ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (!newData.exists() && (data.child('by').val() === auth.uid || data.child('t').val() < now - 120000)))",
           ".validate": "!newData.exists() || (newData.child('d').isString() && newData.child('d').val().length <= 4200 && newData.child('topic').isString())"
