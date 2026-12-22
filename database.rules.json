@@ -51,6 +51,12 @@
           ".validate": "!newData.exists() || (newData.child('d').isString() && newData.child('d').val().length <= 4200 && newData.child('topic').isString())"
         }
       }
+    },
+    "requests": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }
