@@ -1,7 +1,7 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "database.rules.json", "README.md", ".firebaserc", "**/.*", "**/node_modules/**"],
+    "ignore": [".git/**", ".github/**", "firebase.json", "database.rules.json", "README.md", ".firebaserc", "**/.*", "**/node_modules/**"],
     "headers": [
       {"source": "**/*.@(mp3|jpg|png)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}
     ]
