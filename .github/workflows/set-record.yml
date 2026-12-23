@@ -1,0 +1,29 @@
+name: 전적 수정 (손으로만 실행)
+on:
+  workflow_dispatch:
+    inputs:
+      id: {description: 로그인 아이디, required: true}
+      games: {description: 판 수, required: true}
+      wins: {description: 승 수, required: true}
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 아이디로 계정을 찾아 전적 수정
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          ID: ${{ inputs.id }}
+          G: ${{ inputs.games }}
+          W: ${{ inputs.wins }}
+        run: |
+          cd "$RUNNER_TEMP"; printf '%s' "$KEY" > sa.json
+          [[ "$G" =~ ^[0-9]+$ && "$W" =~ ^[0-9]+$ && "$W" -le "$G" ]] || { echo "::error::판 수와 승 수를 확인하세요"; exit 1; }
+          FB="npx --yes firebase-tools@13"; DB="--project yutnoriworld --instance yutnoriworld-default-rtdb"
+          $FB auth:export users.json --format=json --project yutnoriworld >/dev/null
+          U=$(jq -r --arg e "$ID@id.yutnoriworld.app" '.users[]|select((.email//""|ascii_downcase)==($e|ascii_downcase))|.localId' users.json)
+          rm -f users.json
+          [ -n "$U" ] || { echo "::error::그 아이디의 계정이 없습니다"; exit 1; }
+          [ "$($FB database:get "/profiles/$U/nick" $DB)" != null ] || { echo "::error::프로필이 없습니다"; exit 1; }
+          $FB database:update "/profiles/$U" -d "{\"g\":$G,\"w\":$W,\"l\":$((G-W))}" --force $DB
+          echo "uid $U"; for k in g w l; do echo "$k $($FB database:get "/profiles/$U/$k" $DB)"; done
