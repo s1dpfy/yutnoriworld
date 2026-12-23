@@ -272,10 +272,9 @@ dialog th{background:#c99a4a40}
 /* 로비 */
 #qinfo{margin:0 0 6px;color:#ffe7a3}#qinfo:empty{display:none}
 .rm.empty{background-image:url(img/ui/slot.webp)!important;color:#a9c4e6;text-shadow:0 -1px 0 #04122b}
-.rm.empty>i{color:#7fa3cf;text-shadow:0 -1px 0 #020b1c}
-.rm.empty b{line-height:49px;font-weight:normal}
 .rm button{min-width:84px;right:30px}
 #home .chat{height:262px;margin-top:12px}
+#mkbar{width:902px;margin:8px 0 0;text-align:center}#mkroom{width:220px;padding:8px 0 10px;font-size:16px}
 #gbf{display:flex;gap:7px;margin-top:7px}#gbf input{flex:1;min-width:0}
 .chat .gbl{padding:4px 12px}
 #gb2 li{padding:5px 0;gap:10px;align-items:center}#gb2 .pc3{width:28px!important;height:28px!important}
@@ -308,6 +307,7 @@ dialog th{background:#c99a4a40}
    <p id="qinfo"></p>
    <p id="note" hidden></p>
    <div id="rooms"></div>
+   <div id="mkbar"><button id="mkroom">방 만들기</button></div>
    <div class="chat"><div class="bh">방명록</div><ul class="cl gbl" id="gb2"></ul><form id="gbf"><input id="gbt2" maxlength="60" autocomplete="off" aria-label="방명록 쓰기" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."><button class="gel">등록</button></form></div>
   </div>
   <div id="tab-gbx" hidden>
@@ -1221,11 +1221,11 @@ function renderRooms(){
  const list=ROOMS.filter(fresh).filter(r=>!qText||String(r.title||'').includes(qText)||nickOf(r.host).includes(qText)).sort((a,b)=>(a.playing-b.playing)||(b.at-a.at));
  $('qinfo').textContent=qText?`"${qText}" 검색 결과 ${list.length}개`:'';
  let h='';
- for(let k=0,m=Math.max(6,Math.min(list.length+2-list.length%2,40));k<m;k++){const r=list[k];
-  if(!r){h+=`<div class="rm empty"><i>${k+1}</i><b>빈 방</b>${k===list.length?'<button id="mkroom">방 만들기</button>':''}</div>`;continue}
+ for(let k=0,m=Math.max(6,Math.min(list.length+list.length%2,40));k<m;k++){const r=list[k];
+  if(!r){h+='<div class="rm empty"></div>';continue}
   const full=r.playing||(r.cnt>=r.n);
   h+=`<div class="rm"><i>${k+1}</i><b>${esc(r.title)}</b><span>방장 ${esc(nickOf(r.host))}</span><span>${r.cnt|0}/${r.n|0}명 ${r.playing?'게임 중':'대기 중'}</span><button data-r="${esc(r.id)}" class="gel" ${full?'disabled':''}>입장</button></div>`}
- $('rooms').innerHTML=h;$('mkroom')&&($('mkroom').onclick=makeRoom);
+ $('rooms').innerHTML=h;
  $('rooms').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>joinRoom(b.dataset.r));
 }
 let REQ={},INV=[],seenIn=0;
@@ -1329,6 +1329,7 @@ $('solo').onclick=()=>dialog('컴퓨터와 연습',`<p>인원:
   <label><input type="radio" name="pn" value="2">2인</label> <label><input type="radio" name="pn" value="3">3인</label> <label><input type="radio" name="pn" value="4" checked>4인</label></p>
   <p>컴퓨터 난이도: <label><input type="radio" name="plv" value="easy" ${soloLv==='easy'?'checked':''}>쉬움</label> <label><input type="radio" name="plv" value="hard" ${soloLv==='hard'?'checked':''}>어려움</label></p>`,
  [['시작',()=>{ac();NET={on:false,host:true};soloLv=document.querySelector('[name=plv]:checked').value;startGame(soloSeats(+document.querySelector('[name=pn]:checked').value))}],['취소',close]]);
+$('mkroom').onclick=makeRoom;
 function makeRoom(){
  if(!ME.logged)return dialog('방 만들기','<p>로그인 후 방을 만들 수 있습니다.</p>',[['로그인',doLogin],['닫기',close]]);
  if(!lobby)return dialog('방 만들기','<p>지금은 방을 만들 수 없습니다.</p>',[['닫기',close]]);
