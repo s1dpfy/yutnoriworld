@@ -284,6 +284,13 @@ dialog th{background:#c99a4a40}
 .watch #wbadge{display:block;padding:4px 24px 6px;color:#4a2a06;text-shadow:0 1px 0 #fff2c0;background:url(img/ui/plate.webp) 0/100% 100%}
 .watch :is(#throw,.topt label:nth-child(-n+2),.tube~.trow,.tube~.tube){display:none}
 .watch .topt{margin-top:10px}
+/* 방 목록을 두른 틀 */
+#roombox{position:relative;box-sizing:border-box;border:13px solid transparent;border-image:url(img/ui/fr_wood.webp) 52/26px;background:url(img/ui/wall.webp) padding-box;padding:12px 10px 12px;box-shadow:inset 0 5px 10px #000c24b3}
+#roombox #rooms{grid-template-columns:1fr 1fr;gap:6px 14px}
+#roombox .rm{background-size:100% 84px}
+#roombox #mkbar{width:auto;margin-top:10px}
+#home .chat{height:226px;margin:0 0 14px}
+.xmas #roombox{background-image:url(img/ui/x_wall.webp)}
 /* 비공개 방 */
 .rm.lk>i{color:transparent;text-shadow:none}
 .rm.lk>i::after{content:"";position:absolute;left:5px;top:2px;width:30px;height:36px;background:url(img/ui/lock.webp) 0/100%}
@@ -329,7 +336,7 @@ html.xmas{background:#1a5535}
 .xmas #board::before{background-image:url(img/ui/x_board.webp)}
 .xmas :is(#cnt,#ft){color:#e4f2e6}
 .xmas :is(#floor,#tfs,#trough,#solo,.rp){position:relative}
-.xmas :is(.chat,.box,.rp,#floor,#tfs,#trough,#solo,.pl)::before,.xmas :is(.rm:not(.empty),#board)::after{content:"";position:absolute;left:-15px;right:-15px;top:-26px;height:26px;border:0 solid transparent;border-image:url(img/ui/x_snow.webp) 0 40 fill/0 14px/0 round;pointer-events:none}
+.xmas :is(.chat,.box,.rp,#roombox,#floor,#tfs,#trough,#solo,.pl)::before,.xmas :is(.rm:not(.empty),#board)::after{content:"";position:absolute;left:-15px;right:-15px;top:-26px;height:26px;border:0 solid transparent;border-image:url(img/ui/x_snow.webp) 0 40 fill/0 14px/0 round;pointer-events:none}
 .xmas #trough::before{left:-12px;right:-12px;top:-23px}
 .xmas #solo::before{left:-3px;right:-3px;top:-12px}
 .xmas #players .pl::before{left:-3px;right:-3px;top:-12px;height:20px}
@@ -361,11 +368,13 @@ html.xmas{background:#1a5535}
 <div class="cols">
  <div>
   <div id="tab-rooms">
+   <div class="chat"><div class="bh">방명록</div><ul class="cl gbl" id="gb2"></ul><form id="gbf"><input id="gbt2" maxlength="60" autocomplete="off" aria-label="방명록 쓰기" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."><button class="gel">등록</button></form></div>
+   <div id="roombox">
    <p id="qinfo"></p>
    <p id="note" hidden></p>
    <div id="rooms"></div>
    <div id="mkbar"><button id="mkroom">방 만들기</button></div>
-   <div class="chat"><div class="bh">방명록</div><ul class="cl gbl" id="gb2"></ul><form id="gbf"><input id="gbt2" maxlength="60" autocomplete="off" aria-label="방명록 쓰기" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."><button class="gel">등록</button></form></div>
+   </div>
   </div>
   <div id="tab-rule" hidden></div>
   <div id="tab-gbx" hidden>
@@ -1600,7 +1609,7 @@ let xOn=false,xBusy=false,snowRaf=0;
 function santaSpots(){
  const v=document.body.dataset.v,L=[];
  if(v==='home'){L.push([$('solo'),620,2]);
-  if(TAB==='rooms'){L.push([document.querySelector('#home .chat'),90,2]);const R=[...$('rooms').children];R.forEach((e,i)=>{if(i>1&&e.matches('.empty')&&R[i-2].matches('.empty'))L.push([e,80+i%2*180,6])})}}
+  if(TAB==='rooms'){const R=[...$('rooms').children];R.forEach((e,i)=>{if(i>1&&e.matches('.empty')&&R[i-2].matches('.empty'))L.push([e,80+i%2*180,6])})}}
  else if(v==='wait')L.push([$('floor'),430,2],[document.querySelector('#wait .chat'),620,2]);
  else L.push([$('board'),330,-20],[$('trough'),70,2]);
  return L}
