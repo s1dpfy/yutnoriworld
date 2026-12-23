@@ -279,6 +279,11 @@ dialog th{background:#c99a4a40}
 .chat .gbl{padding:4px 12px}
 #gb2 li{padding:5px 0;gap:10px;align-items:center}#gb2 .pc3{width:28px!important;height:28px!important}
 #gb2 .gm p{display:inline;margin-left:8px;font-size:13px}#gb2 .gt{float:right}#gb2 .x{margin-left:8px}
+/* 관전 */
+.wc{color:#ffe7a3;text-shadow:0 -1px 0 #061a3a}.wc:empty,#wbadge,.watch #thint{display:none}
+.watch #wbadge{display:block;padding:4px 24px 6px;color:#4a2a06;text-shadow:0 1px 0 #fff2c0;background:url(img/ui/plate.webp) 0/100% 100%}
+.watch :is(#throw,.topt label:nth-child(-n+2),.tube~.trow,.tube~.tube){display:none}
+.watch .topt{margin-top:10px}
 </style>
 </head>
 <body>
@@ -358,7 +363,7 @@ dialog th{background:#c99a4a40}
 
 <!-- ===== 대기실 ===== -->
 <div id="wait" hidden>
- <div class="gh"><h2>대기실: <span id="wtitle"></span></h2><span class="sp"><span id="wmsg"></span> <button id="wstart" hidden>게임 시작</button> <button id="wleave">나가기</button></span></div>
+ <div class="gh"><h2>대기실: <span id="wtitle"></span></h2><span class="sp"><span class="wc"></span><span id="wmsg"></span> <button id="wjoin" class="gel" hidden>참가하기</button><button id="wstart" hidden>게임 시작</button> <button id="wleave">나가기</button></span></div>
  <div class="wg"><div>
   <div id="floor"><table class="seats"><tbody id="seats"></tbody></table></div>
   <div class="chat" data-c="room"><div class="bh">대기실 채팅</div><div class="cl" aria-live="polite"></div><form class="cf"><input maxlength="80" autocomplete="off" aria-label="채팅 입력"><button class="gel">전송</button></form></div>
@@ -370,12 +375,12 @@ dialog th{background:#c99a4a40}
 
 <!-- ===== 게임 ===== -->
 <div id="game" hidden>
-<div class="gh"><h2>윷놀이 월드</h2><b id="turn">게임 준비 중</b><span class="sp"><button id="help">게임 규칙</button> <button id="leave">나가기</button></span></div>
+<div class="gh"><h2>윷놀이 월드</h2><b id="turn">게임 준비 중</b><b id="wbadge">관전 중</b><span class="sp"><span class="wc"></span><button id="help">게임 규칙</button> <button id="leave">나가기</button></span></div>
 <div id="main">
  <div id="lc"><div id="players" style="display:contents"></div><div class="chat" data-c="game"><div class="bh">채팅</div><div class="cl" aria-live="polite"></div><form class="cf"><input maxlength="80" autocomplete="off" aria-label="채팅 입력"><button class="gel">전송</button></form></div></div>
  <div>
   <div id="board"><div id="banner"></div></div>
-  <div id="trough">대기 말 <button id="tray" disabled>없음</button><small>말을 누르면 갈 칸이 표시됩니다.</small></div>
+  <div id="trough">대기 말 <button id="tray" disabled>없음</button><small id="thint">말을 누르면 갈 칸이 표시됩니다.</small></div>
  </div>
  <div>
   <div class="slip" id="sm"><b>미션</b><br><span id="m1t">-</span> <b id="m1v"></b><br><span id="m2t">-</span> <b id="m2v"></b></div>
@@ -411,7 +416,7 @@ function fit(){const sc=Math.min(1,(innerWidth-16)/1200);wrap.style.transform=sc
 const DPR=()=>Math.min(3,window.devicePixelRatio||1);
 function hi(c,w,h){const d=DPR();c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.scale(d,d);return x}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function show(v){document.body.dataset.v=v;chPaint();wrap.classList.remove('rl');for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?'/':NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
+function show(v){document.body.dataset.v=v;document.body.classList.toggle('watch',!!(NET.on&&NET.watch));chPaint();wrap.classList.remove('rl');for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?'/':NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
 
 /* ================= 캐릭터 (고해상도 그림) ================= */
 const CHN=['부엉이','정장 코알라','흰 고양이','얼굴 기관차','호킹 박사'];
@@ -566,7 +571,7 @@ function buildUI(){
  builtSig=S.players.map(p=>p.uid+':'+p.ch+':'+p.ai+':'+picOf(p).length).join('|');
  let h='';
  S.players.forEach((p,i)=>{
-  const who=p.ai?'컴퓨터':local(i)?'나':'친구';
+  const who=p.ai?'컴퓨터':local(i)?'나':NET.watch?'선수':'친구';
   h+=`<div class="pl" id="pc${i}"><div class="lt" style="--pc:${FC[i]}"><b>${i+1}P</b> <span id="ps${i}"></span></div><i class="bulb"></i>
    <div class="who">${pc3(picOf(p),42,FC[i])}<span><b>${esc(p.name)}</b><br><small id="pw${i}">${who}</small></span><span class="sco">점수<b id="sc${i}">0</b></span></div>
    <div class="bt"><table><tr id="sl${i}"></tr></table><div><span class="stp" id="b2_${i}">점수 미션</span><span class="stp" id="b1_${i}">배수 미션</span></div></div></div>`;
@@ -592,7 +597,7 @@ function render(){
   $('sl'+i).innerHTML=p.pieces.map(pc=>`<td class="${pc.node===HOME?'':pc.node===OUT?'':'mv'}">${pc.node===OUT?'골인':pc3(picOf(p),25,FC[i])}</td>`).join('');
   $('sc'+i).textContent=p.score;
   $('b2_'+i).classList.toggle('ok',!!p.b2);$('b1_'+i).classList.toggle('ok',!!p.b1);
-  $('pw'+i).textContent=p.ai?(p.uid?'나감 · 컴퓨터가 대신함':'컴퓨터 ('+(LVN[p.lv]||'어려움')+')'):local(i)?'나':'친구';
+  $('pw'+i).textContent=p.ai?(p.uid?'나감 · 컴퓨터가 대신함':'컴퓨터 ('+(LVN[p.lv]||'어려움')+')'):local(i)?'나':NET.watch?'선수':'친구';
   $('ps'+i).textContent=S.winner===i?'승리':i!==S.turn||S.winner>=0?'':S.phase==='throw'?'던지는 중':S.phase==='move'?'말 고르는 중':'차례';
  });
  S.players.forEach((p,pi)=>{
@@ -1054,6 +1059,7 @@ function onAct(m){
 function fromHost(m){return NET.on&&!NET.host&&m.by&&m.by===NET.hostId}
 function onState(m){
  if(!fromHost(m))return;const s=m.data&&m.data.S;if(!s||!Array.isArray(s.players))return;
+ if(NET.watch&&s.players.some(p=>p.uid===ME.id))unwatch();
  S=s;if($('game').hidden){resetGameVars();show('game');close()}
  const sig=S.players.map(p=>p.uid+':'+p.ch+':'+p.ai).join('|');if(sig!==builtSig)buildUI();
  if(!S.wait||!local(S.wait.i))clearSel();
@@ -1190,7 +1196,7 @@ function signup(edit){
 const fresh=r=>Date.now()-(+r.at||0)<75000;
 /* 새로고침하거나 나갔다 와도 하던 방(게임)으로 다시 들어가기 */
 const CURK='yut-cur';let roomsIn=false,rejoinTried=false;
-function setCur(rid){try{rid?localStorage.setItem(CURK,JSON.stringify({rid,at:Date.now()})):localStorage.removeItem(CURK)}catch(e){}}
+function setCur(rid,w){try{rid?localStorage.setItem(CURK,JSON.stringify({rid,w:w?1:0,at:Date.now()})):localStorage.removeItem(CURK)}catch(e){}}
 function tryRejoin(){
  if(rejoinTried||NET.on||!roomsIn||!ME.logged||!lobby||!db)return;
  rejoinTried=true;let c=null,h=null;try{c=JSON.parse(localStorage.getItem(CURK)||'null');h=JSON.parse(localStorage.getItem(HOSTK)||'null')}catch(e){}
@@ -1200,7 +1206,7 @@ function tryRejoin(){
  if(!c||c.rid!==rid||Date.now()-c.at>3*36e5)return; // 내 방이 아니면 초대 링크 처리에 맡긴다
  if(!r||!fresh(r)){setCur(null);setURL('/');if(URLROOM)dialog('알림','<p>이미 닫힌 방입니다.</p>',[['확인',close]]);return}
  if(r.host===ME.id){db.doc('rooms/'+r.id).delete().catch(()=>{});return setCur(null)}
- joinRoom(r.id,true);
+ joinRoom(r.id,true,!!c.w);
 }
 function startHB(rid){W.hb=setInterval(()=>{if(NET.on&&NET.host)db.doc('rooms/'+rid).update({at:Date.now(),cnt:humans(),playing:!!S&&!$('game').hidden}).catch(()=>{});hostSeats()},20000)}
 async function reHost(h){
@@ -1223,10 +1229,10 @@ function renderRooms(){
  let h='';
  for(let k=0,m=Math.max(6,Math.min(list.length+list.length%2,40));k<m;k++){const r=list[k];
   if(!r){h+='<div class="rm empty"></div>';continue}
-  const full=r.playing||(r.cnt>=r.n);
-  h+=`<div class="rm"><i>${k+1}</i><b>${esc(r.title)}</b><span>방장 ${esc(nickOf(r.host))}</span><span>${r.cnt|0}/${r.n|0}명 ${r.playing?'게임 중':'대기 중'}</span><button data-r="${esc(r.id)}" class="gel" ${full?'disabled':''}>입장</button></div>`}
+  const full=!r.playing&&r.cnt>=r.n;
+  h+=`<div class="rm"><i>${k+1}</i><b>${esc(r.title)}</b><span>방장 ${esc(nickOf(r.host))}</span><span>${r.cnt|0}/${r.n|0}명 ${r.playing?'게임 중':'대기 중'}</span><button data-r="${esc(r.id)}" ${r.playing?'data-w="1"':'class="gel"'} ${full?'disabled':''}>${r.playing?'관전':'입장'}</button></div>`}
  $('rooms').innerHTML=h;
- $('rooms').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>joinRoom(b.dataset.r));
+ $('rooms').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>joinRoom(b.dataset.r,false,!!b.dataset.w));
 }
 let REQ={},INV=[],seenIn=0;
 const myReq=()=>{const r=REQ[ME.id]||{};return {to:{...(r.to||{})},no:{...(r.no||{})},ok:{...(r.ok||{})}}};
@@ -1366,18 +1372,20 @@ async function hostRoom(title,n){
   setCur(rid);show('wait');hostSeats();
  }catch(e){leaveRoom(true);dialog('방 만들기','<p>방을 만들지 못했습니다. 이 페이지의 참여 권한을 확인하세요.</p>',[['닫기',close]])}
 }
-async function joinRoom(rid,re){
+function unwatch(){NET.watch=false;document.body.classList.remove('watch');setCur(NET.rid);NET.room?.presence({ch:ME.prof.ch??0,watch:0}).catch(()=>{});renderWait()}
+$('wjoin').onclick=()=>{if(NET.on&&NET.watch)unwatch()};
+async function joinRoom(rid,re,w){
  if(!ME.logged)return dialog('입장','<p>로그인 후 입장할 수 있습니다.</p>',[['로그인',doLogin],['닫기',close]]);
  const r=ROOMS.find(x=>x.id===rid);if(!r||!lobby)return;
- if(r.playing&&!re)return dialog('입장','<p>이미 게임 중인 방입니다.</p>',[['닫기',close]]);
+ if(r.playing&&!re&&!w)return dialog('입장','<p>이미 게임 중인 방입니다. 관전할 수 있습니다.</p>',[['관전',()=>joinRoom(rid,false,true)],['닫기',close]]);
  close();ac();
  try{
-  NET={on:true,host:false,rid,hostId:r.host,room:null,seenHost:false};
+  NET={on:true,host:false,rid,hostId:r.host,room:null,seenHost:false,watch:!!w};
   W={rid,title:r.title,n:r.n,seats:[]};
   NET.room=await enterNamed(rid);
-  NET.room.presence({ch:ME.prof.ch}).catch(()=>{});
+  NET.room.presence({ch:ME.prof.ch??0,watch:w?1:0}).catch(()=>{});
   lobby.presence({at:rid}).catch(()=>{});
-  setCur(rid);show('wait');renderWait();$('wmsg').textContent=re?'하던 방으로 돌아왔습니다. 방장 기다리는 중':'방장 기다리는 중';
+  setCur(rid,w);show('wait');renderWait();$('wmsg').textContent=w?'관전 준비 중':re?'하던 방으로 돌아왔습니다. 방장 기다리는 중':'방장 기다리는 중';
  }catch(e){leaveRoom(true);dialog('입장','<p>방에 들어가지 못했습니다.</p>',[['닫기',close]])}
 }
 function onRoomPeers(c){
@@ -1385,6 +1393,8 @@ function onRoomPeers(c){
  const ids=new Set(c.peers.map(p=>p.by).filter(Boolean));
  if(NET.ids){ids.forEach(u=>{if(!NET.ids.has(u)&&u!==ME.id&&PROFILES[u])chSys(`${nickOf(u)}님이 들어왔습니다.`)});NET.ids.forEach(u=>{if(!ids.has(u)&&u!==ME.id&&PROFILES[u])chSys(`${nickOf(u)}님이 나갔습니다.`)})}
  if(ids.size)NET.ids=ids;
+ const ws=[...new Set(c.peers.filter(p=>p.presence?.watch&&p.by).map(p=>p.by))];
+ document.querySelectorAll('.wc').forEach(e=>{e.textContent=ws.length?`관전 ${ws.length}명`:'';e.title=ws.map(nickOf).join(', ')});
  if(!NET.host){
   if(ids.has(NET.hostId)){NET.seenHost=true;if(NET.graceT){clearTimeout(NET.graceT);NET.graceT=0;if(!$('wait').hidden)$('wmsg').textContent='방장이 돌아왔습니다.'}}
   else if(NET.seenHost&&!NET.graceT){const rid=NET.rid;NET.graceT=setTimeout(()=>{if(NET.on&&NET.rid===rid){NET.graceT=0;hostGone()}},25000);
@@ -1395,6 +1405,7 @@ function onRoomPeers(c){
   S.players.forEach((p,i)=>{if(p.ai&&p.left&&p.uid&&ids.has(p.uid)){p.ai=false;p.left=false;}
    else if(!early&&!p.ai&&p.uid&&p.uid!==ME.id&&!ids.has(p.uid)){p.ai=true;p.left=true;
    if(S.wait&&S.wait.i===i){const a=resolveThrow||resolvePick;resolveThrow=resolvePick=null;stopTimer();a&&a('auto')}}});
+  if([...W.ban].some(u=>ids.has(u)))bc('lobby',{title:W.title,n:W.n,seats:W.seats,kick:[...W.ban]});
   render();bc('state',{S});return;
  }
  hostSeats();
@@ -1403,7 +1414,7 @@ const humans=()=>W?W.seats.filter(s=>!s.ai).length:0;
 function hostSeats(){
  if(!NET.on||!NET.host||!W||!NET.room)return;
  const peers=NET.room.peers(),seats=[{uid:ME.id,ch:ME.prof.ch}],seen=new Set([ME.id]);
- for(const p of peers){if(!p.by||seen.has(p.by)||W.ban.has(p.by)||seats.length>=W.n)continue;seen.add(p.by);
+ for(const p of peers){if(!p.by||seen.has(p.by)||W.ban.has(p.by)||seats.length>=W.n||p.presence?.watch||p.presence?.ch==null)continue;seen.add(p.by);
   let ch=+p.presence?.ch;if(!(ch>=0&&ch<5))ch=PROFILES[p.by]?.ch??0;
   const used=new Set(seats.map(s=>s.ch));if(used.has(ch))ch=[0,1,2,3,4].find(c=>!used.has(c));
   seats.push({uid:p.by,ch})}
@@ -1429,7 +1440,8 @@ function renderWait(){
   $('seats').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const u=b.dataset.kick;
    dialog('추방',`<p><b>${esc(nickOf(u))}</b>님을 추방하시겠습니까?<br>추방하면 이 방에 다시 못 들어옵니다.</p>`,[['내보내기',()=>{close();W.ban.add(u);hostSeats()}],['취소',close]])});
  }
- $('wstart').hidden=!NET.host;
+ $('wstart').hidden=!NET.host;$('wjoin').hidden=!(NET.watch&&humans()<W.n);
+ if(NET.watch&&W.seats.length)$('wmsg').textContent='관전 중. 다음 판도 이어서 볼 수 있습니다.';
  if(NET.host)$('wmsg').textContent=`친구 ${humans()-1}명, 컴퓨터 ${W.seats.length-humans()}명`;
  const inRoom=new Set(W.seats.map(s=>s.uid));
  $('wfriends').innerHTML=FRIENDS.length?FRIENDS.map(id=>{const on=ONLINE.has(id);return `<li>${esc(nickOf(id))} <span class="${on?'on':'off'}">${on?'접속 중':'오프라인'}</span> ${inRoom.has(id)?'(입장함)':on?`<button data-i="${esc(id)}">초대</button>`:''}</li>`}).join(''):'<li class="dim">등록된 친구가 없습니다.</li>';
@@ -1461,7 +1473,7 @@ $('wleave').onclick=()=>leaveRoom();
 $('rcopy').onclick=async()=>{const v=$('rlink').value;try{await navigator.clipboard.writeText(v)}catch(e){$('rlink').select();document.execCommand('copy')}$('rcopy').textContent='복사했습니다';setTimeout(()=>$('rcopy').textContent='주소 복사',1500)};
 if(!navigator.share)$('rshare').hidden=true;
 $('rshare').onclick=()=>navigator.share({title:'윷놀이 월드',text:`"${W?.title||''}" 방으로 오세요`,url:$('rlink').value}).catch(()=>{});
-$('leave').onclick=()=>dialog('나가기','<p>게임을 그만두고 나가시겠습니까?</p>',[['예',()=>{close();leaveRoom()}],['아니오',close]]);
+$('leave').onclick=()=>NET.watch?leaveRoom():dialog('나가기','<p>게임을 그만두고 나가시겠습니까?</p>',[['예',()=>{close();leaveRoom()}],['아니오',close]]);
 
 /* ================= 팝업, 전적 ================= */
 const dlg=$('dlg');
