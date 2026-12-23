@@ -61,6 +61,7 @@ input[type=radio]{box-shadow:none}
 #nav #menu li button:hover{background:#c99a4a4d}
 
 /* 멍석 배너 1180×100 */
+#bans{display:grid;grid-template-columns:585px 585px;column-gap:10px;padding-left:10px}#bans[hidden]{display:none}#bans #solo{grid-column:1/3}
 #solo,#solo:active:not(:disabled){display:block;width:1180px;height:100px;margin:10px 10px 6px;padding:0;border:0;border-image:none;background:url(img/ui/banner.webp) 0/100%;box-shadow:0 5px 8px #000c2499}
 
 .cols{display:grid;grid-template-columns:908px 252px;gap:20px;padding:10px}
@@ -337,12 +338,26 @@ html.xmas{background:#1a5535}
 .xmas #board::before{background-image:url(img/ui/x_board.webp)}
 .xmas :is(#cnt,#ft){color:#e4f2e6}
 .xmas :is(#floor,#tfs,#trough,#solo,.rp){position:relative}
-.xmas :is(.chat,.box,.rp,#roombox,#floor,#tfs,#trough,#solo,.pl)::before,.xmas :is(.rm:not(.empty),#board)::after{content:"";position:absolute;left:-15px;right:-15px;top:-26px;height:26px;border:0 solid transparent;border-image:url(img/ui/x_snow.webp) 0 40 fill/0 14px/0 round;pointer-events:none}
+.xmas :is(.chat,.box,.rp,#roombox,#floor,#tfs,#trough,.ban,.pl)::before,.xmas :is(.rm:not(.empty),#board)::after{content:"";position:absolute;left:-15px;right:-15px;top:-26px;height:26px;border:0 solid transparent;border-image:url(img/ui/x_snow.webp) 0 40 fill/0 14px/0 round;pointer-events:none}
 .xmas #trough::before{left:-12px;right:-12px;top:-23px}
-.xmas #solo::before{left:-3px;right:-3px;top:-12px}
+.xmas #bans .ban::before{left:-3px;right:-3px;top:-12px}
 .xmas #players .pl::before{left:-3px;right:-3px;top:-12px;height:20px}
 .xmas #rooms .rm:not(.empty)::after{left:-1px;right:6px;top:-7px;height:22px}
 .xmas #board::after{left:-24px;right:-24px;top:-34px}
+/* 로비 배너 단추 */
+#bans .ban,#bans .ban:active:not(:disabled){position:relative;margin-left:0;margin-right:0}
+#bans :is(#mkb,#gob),#bans :is(#mkb,#gob):active:not(:disabled){width:585px;height:100px;margin:9px 0 6px;padding:0;border:0;border-image:none;background:url(img/ui/ban_mk.webp) 0/100% 100%;box-shadow:0 5px 8px #000c2499}
+#bans #gob,#bans #gob:active:not(:disabled){background-image:url(img/ui/ban_go.webp)}
+#bans .ban:hover{filter:brightness(1.07)}#bans .ban:active{top:1px}
+#bans .ban:focus-visible{outline:3px solid #ffe27a}
+.cols>div:first-child:has(>#tab-home:not([hidden])){position:relative;min-height:600px}
+#home #tab-home .chat{position:absolute;left:0;right:0;top:0;bottom:0;height:auto;margin:0}
+#home #tab-home .chat form{margin:0 0 7px}
+#bans[hidden]+.cols{padding-top:16px}
+.xmas #bans[hidden]+.cols{padding-top:36px}.jp #bans[hidden]+.cols{padding-top:52px}
+.xmas #bans #mkb,.xmas #bans #mkb:active:not(:disabled){background-image:url(img/ui/x_ban_mk.webp)}.xmas #bans #gob,.xmas #bans #gob:active:not(:disabled){background-image:url(img/ui/x_ban_go.webp)}
+.xmas #bans :is(#mkb,#gob){margin-top:14px}
+.jp #bans #mkb,.jp #bans #mkb:active:not(:disabled){background-image:url(img/ui/j_ban_mk.webp)}.jp #bans #gob,.jp #bans #gob:active:not(:disabled){background-image:url(img/ui/j_ban_go.webp)}
 /* 테마 고르기 */
 #tab-theme{grid-template-columns:1fr 1fr;gap:18px;margin:0;padding:18px}
 .thm,.thm:active:not(:disabled){position:relative;display:block;text-align:left;padding:7px 7px 10px;border:1px solid #b79a62;border-image:none;background:#fffaf0;box-shadow:0 2px 4px #5a340e66;color:#2c1808}
@@ -397,8 +412,11 @@ html.mod,.mod body,.mod body:is([data-v=game],[data-v=wait]){background:#eef1f5}
 .mod :is(#wpw,#wbadge){padding:4px 12px 5px;background:#e8eefc;color:#2457d6;border-radius:14px}
 .mod :is(.rp h3,#jok h3,.nb #reqs .hd,#res,#banner h1){color:#1f2733;text-shadow:none}
 .mod :is(.dim,.cl .s,.gt,.list .d,.thm span,.off,.nb #friends .dim){color:#66707f}
-.mod #solo,.mod #solo:active:not(:disabled){display:flex;align-items:center;justify-content:space-between;height:84px;margin-top:14px;padding:0 28px;box-sizing:border-box;background:#1f2733;border:0;border-radius:12px;box-shadow:none;color:#fff;font-size:19px;font-weight:bold}
-.mod #solo::before{content:"혼자 왔으면 컴퓨터랑 한 판"}.mod #solo::after{content:"연습 게임";font-size:15px;padding:9px 20px 11px;border-radius:8px;background:#2457d6}
+.mod #bans :is(#solo,#mkb,#gob),.mod #bans :is(#solo,#mkb,#gob):active:not(:disabled){width:auto;display:flex;align-items:center;justify-content:space-between;height:84px;margin:14px 0 0;padding:0 28px;box-sizing:border-box;background:#fff;border:1px solid #dde2ea;border-radius:12px;box-shadow:none;color:#1f2733;font-size:17px;font-weight:bold}
+.mod #bans #solo.ban,.mod #bans #solo.ban:active:not(:disabled){background:#1f2733;border:0;color:#fff;font-size:19px}
+.mod .ban::before{content:"혼자 왔으면 컴퓨터랑 한 판"}.mod .ban::after{content:"연습 게임";font-size:15px;padding:9px 20px 11px;border-radius:8px;background:#2457d6;color:#fff}
+.mod #mkb::before{content:"친구랑 같이 한 판"}.mod #mkb::after{content:"방 만들기"}.mod #gob::before{content:"열린 방에 들어가기"}.mod #gob::after{content:"방 참여하기"}
+.mod #bans+.cols{padding-top:14px}
 .mod .cl{background:#f6f8fb;box-shadow:none;border-radius:8px}
 .mod #roombox{padding:18px}.mod #roombox #rooms{gap:12px}.mod :is(#qinfo,#note){color:#66707f;text-shadow:none}
 .mod .rm,.mod .rm:nth-child(n){background:#fff!important;border:1px solid #dde2ea;border-radius:10px;color:#1f2733;text-shadow:none;padding:12px 110px 0 72px}
@@ -458,17 +476,23 @@ html.mod,.mod body,.mod body:is([data-v=game],[data-v=wait]){background:#eef1f5}
  <div id="acct"></div>
  <div id="cnt">오늘 <b id="ctd">0</b>명 &nbsp;전체 <b id="ctt">0</b>명</div>
 </div>
-<div id="nav"><div id="mtabs"><button data-t="rooms" class="on">로비</button><button data-t="gbx">방명록</button><button data-t="rule">게임 규칙</button><button data-t="theme">테마 바꾸기</button></div><div id="menuw"><ul id="menu" hidden>
+<div id="nav"><div id="mtabs"><button data-t="home" class="on">로비</button><button data-t="rooms">방 목록</button><button data-t="gbx">방명록</button><button data-t="rule">게임 규칙</button><button data-t="theme">테마 바꾸기</button></div><div id="menuw"><ul id="menu" hidden>
    <li><button data-m="sound" id="sndm">소리 끄기</button></li>
    <li><button data-m="bgm" id="bgmm">배경음 끄기</button></li>
    <li><button data-m="rec">나의 전적</button></li>
   </ul><button id="hamb">설정</button></div></div>
 <!-- 배너 자리 1180×100: 광고가 생기면 이 그림을 바꾸면 됨 -->
-<button id="solo" aria-label="연습 게임"></button>
+<div id="bans">
+ <button id="solo" class="ban" aria-label="연습 게임"></button>
+ <button id="mkb" class="ban" aria-label="방 만들기"></button>
+ <button id="gob" class="ban" aria-label="방 참여하기"></button>
+</div>
 <div class="cols">
  <div>
-  <div id="tab-rooms">
-   <div class="chat"><div class="bh">방명록</div><ul class="cl gbl" id="gb2"></ul><form id="gbf"><input id="gbt2" maxlength="60" autocomplete="off" aria-label="방명록 쓰기" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."><button class="gel">등록</button></form></div>
+  <div id="tab-home">
+   <div class="chat"><div class="bh">방명록</div><form id="gbf"><input id="gbt2" maxlength="60" autocomplete="off" aria-label="방명록 쓰기" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."><button class="gel">등록</button></form><ul class="cl gbl" id="gb2"></ul></div>
+  </div>
+  <div id="tab-rooms" hidden>
    <div id="roombox">
    <p id="qinfo"></p>
    <p id="note" hidden></p>
@@ -584,8 +608,8 @@ function fit(){const sc=Math.min(1,(innerWidth-16)/1200);wrap.style.transform=sc
 const DPR=()=>Math.min(3,window.devicePixelRatio||1);
 function hi(c,w,h){const d=DPR();c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.scale(d,d);return x}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let TAB='rooms';
-function show(v){santaHide();document.body.dataset.v=v;document.body.classList.toggle('watch',!!(NET.on&&NET.watch));chPaint();wrap.classList.remove('rl');for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?(TAB==='rule'?'/rules':'/'):NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
+let TAB='home';const TPATH={rule:'/rules',rooms:'/rooms'};
+function show(v){santaHide();document.body.dataset.v=v;document.body.classList.toggle('watch',!!(NET.on&&NET.watch));chPaint();wrap.classList.remove('rl');for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?(TPATH[TAB]||'/'):NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
 
 /* ================= 캐릭터 (고해상도 그림) ================= */
 const CHN=['부엉이','정장 코알라','흰 고양이','얼굴 기관차','호킹 박사'];
@@ -1379,7 +1403,7 @@ function renderRooms(){
  const list=ROOMS.filter(fresh).filter(r=>!qText||String(r.title||'').includes(qText)||nickOf(r.host).includes(qText)).sort((a,b)=>(a.playing-b.playing)||(b.at-a.at));
  $('qinfo').textContent=qText?`"${qText}" 검색 결과 ${list.length}개`:'';
  let h='';
- for(let k=0,m=Math.max(6,Math.min(list.length+list.length%2,40));k<m;k++){const r=list[k];
+ for(let k=0,m=Math.max(10,Math.min(list.length+list.length%2,40));k<m;k++){const r=list[k];
   if(!r){h+='<div class="rm empty"></div>';continue}
   const full=!r.playing&&r.cnt>=r.n;
   h+=`<div class="rm${r.lock?' lk':''}"><i>${k+1}</i><b>${esc(r.title)}</b><span>방장 ${esc(nickOf(r.host))}</span><span>${r.cnt|0}/${r.n|0}명 ${r.playing?'게임 중':'대기 중'}${r.lock?', 비공개':''}</span><button data-r="${esc(r.id)}" ${r.playing?'data-w="1"':'class="gel"'} ${full?'disabled':''}>${r.playing?'관전':'입장'}</button></div>`}
@@ -1460,7 +1484,7 @@ function openInbox(){
  $('dc').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{close();joinRoom(b.dataset.go)});
 }
 $('inboxb').onclick=openInbox;
-$('qb').onclick=()=>{qText=$('q').value.trim();renderRooms()};
+$('qb').onclick=()=>{qText=$('q').value.trim();renderRooms();setTab('rooms')};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('qb').click()};
 document.querySelectorAll('#nav [data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;if(t==='rooms'||t==='gbx'){setTab(t);$('mtabs').scrollIntoView({behavior:'smooth',block:'start'})}else $(t+'-box').scrollIntoView({behavior:'smooth',block:'center'})});
 function lcd(id,n){$(id).textContent=Math.max(0,n|0).toLocaleString()}
@@ -1480,7 +1504,7 @@ function renderGB(){
   :'<li class="dim">글이 없습니다.</li>';
  document.querySelectorAll('.gbl [data-gx]').forEach(b=>b.onclick=()=>db.doc('guestbook/'+ME.id).delete().catch(()=>{}));
 }
-function setTab(t){TAB=t;if(t==='rule')$('tab-rule').append(document.querySelector('.rp:not(#tab-theme)'));$('tab-rule').hidden=t!=='rule';$('tab-theme').hidden=t!=='theme';setURL(t==='rule'?'/rules':'/');document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tab-rooms').hidden=t!=='rooms';$('tab-gbx').hidden=t!=='gbx';fit();santaHide()}
+function setTab(t){TAB=t;if(t==='rule')$('tab-rule').append(document.querySelector('.rp:not(#tab-theme)'));$('tab-rule').hidden=t!=='rule';$('tab-theme').hidden=t!=='theme';setURL(TPATH[t]||'/');$('bans').hidden=t!=='home';$('tab-home').hidden=t!=='home';document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tab-rooms').hidden=t!=='rooms';$('tab-gbx').hidden=t!=='gbx';fit();santaHide()}
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 async function gbPost(el){
  const t=el.value.trim().slice(0,60);if(!t)return;
@@ -1499,7 +1523,7 @@ $('solo').onclick=()=>dialog('컴퓨터와 연습',`<p>인원:
   <label><input type="radio" name="pn" value="2">2인</label> <label><input type="radio" name="pn" value="3">3인</label> <label><input type="radio" name="pn" value="4" checked>4인</label></p>
   <p>컴퓨터 난이도: <label><input type="radio" name="plv" value="easy" ${soloLv==='easy'?'checked':''}>쉬움</label> <label><input type="radio" name="plv" value="hard" ${soloLv==='hard'?'checked':''}>어려움</label></p>`,
  [['시작',()=>{ac();NET={on:false,host:true};soloLv=document.querySelector('[name=plv]:checked').value;startGame(soloSeats(+document.querySelector('[name=pn]:checked').value))}],['취소',close]]);
-$('mkroom').onclick=makeRoom;
+$('mkroom').onclick=$('mkb').onclick=makeRoom;$('gob').onclick=()=>setTab('rooms');
 function makeRoom(){
  if(!ME.logged)return dialog('방 만들기','<p>로그인 후 방을 만들 수 있습니다.</p>',[['로그인',doLogin],['닫기',close]]);
  if(!lobby)return dialog('방 만들기','<p>지금은 방을 만들 수 없습니다.</p>',[['닫기',close]]);
@@ -1708,14 +1732,14 @@ $('help').onclick=rules;
 const TK='yut-theme',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 테마: 이름, 설명, 미리 받을 그림. 처음 온 사람은 크리스마스 */
 const THEMES={
- xmas:['크리스마스','초록 나무 벽에 트리와 쌓인 눈',['x_wall','x_cloth','x_beam','x_fr','x_b0','x_b1','x_slot','x_roof','x_board','x_sign','x_garland','x_snow','x_tree','x_banner','x_scroll']],
- base:['기본','파란 나무 벽과 겨울 기와',['wall','cloth','beam','fr_blue','b_blue0','slot','roof','board','sign','gam','lamp','banner','scroll']],
- jp:['일본','장지문과 다다미, 벚꽃',['j_wall','j_tatami','j_wave','j_beam','j_fr','j_b0','j_b1','j_slot','j_roof','j_board','j_sign','j_noren','j_sakura','j_lamp','j_banner','j_scroll']],
+ xmas:['크리스마스','초록 나무 벽에 트리와 쌓인 눈',['x_wall','x_cloth','x_beam','x_fr','x_b0','x_b1','x_slot','x_roof','x_board','x_sign','x_garland','x_snow','x_tree','x_banner','x_ban_mk','x_ban_go','x_scroll']],
+ base:['기본','파란 나무 벽과 겨울 기와',['wall','cloth','beam','fr_blue','b_blue0','slot','roof','board','sign','gam','lamp','banner','ban_mk','ban_go','scroll']],
+ jp:['일본','장지문과 다다미, 벚꽃',['j_wall','j_tatami','j_wave','j_beam','j_fr','j_b0','j_b1','j_slot','j_roof','j_board','j_sign','j_noren','j_sakura','j_lamp','j_banner','j_ban_mk','j_ban_go','j_scroll']],
  mod:['모던','장식을 뺀 깔끔한 흰 화면',['m_board']]};
 let THEME=Object.keys(THEMES).find(k=>document.documentElement.classList.contains(k))||'xmas',xBusy=false,snowRaf=0;
 function santaSpots(){
  const v=document.body.dataset.v,L=[];
- if(v==='home'){L.push([$('solo'),620,2]);
+ if(v==='home'){L.push(TAB==='home'?[$('solo'),620,2]:[document.querySelector('.cols>div>div:not([hidden])'),620,2]);
   if(TAB==='rooms'){const R=[...$('rooms').children];R.forEach((e,i)=>{if(i>1&&e.matches('.empty')&&R[i-2].matches('.empty'))L.push([e,80+i%2*180,6])})}}
  else if(v==='wait')L.push([$('floor'),430,2],[document.querySelector('#wait .chat'),620,2]);
  else L.push([$('board'),330,-20],[$('trough'),70,2]);
@@ -1764,7 +1788,7 @@ hot?.snapshot?.(()=>S&&!NET.on&&!dlg.open&&!$('game').hidden&&S.winner<0&&S.phas
 function boot(d){
  addEventListener('resize',fit);
  if(!(d&&d.S)&&WEB&&PATH0==='/practice'){try{const v=JSON.parse(localStorage.getItem('yut-solo')||'null');if(v&&v.S&&v.S.winner<0&&Date.now()-v.at<864e5)d={S:v.S}}catch(e){}}
- drawSide();init3d();show('home');renderHome();if(PATH0==='/rules')rules();
+ drawSide();init3d();show('home');renderHome();if(PATH0==='/rules')rules();else if(PATH0==='/rooms')setTab('rooms');
  if(d&&d.S&&d.S.players)resumeGame(d.S);
  connect();
 }
