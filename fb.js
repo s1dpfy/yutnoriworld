@@ -76,6 +76,13 @@ function mkRoom(name){
   leave:async()=>{left=true;offs.forEach(o=>o());await remove(presRef).catch(()=>{});onDisconnect(presRef).cancel().catch(()=>{})},
   join:async n=>mkRoom(n)};
 }
+/* ---- 비공개 방: 비밀번호는 아무도 읽지 못하고, 맞는지는 DB 규칙이 검사한다 ---- */
+window.__fbLock={
+ set:async(rid,pw)=>{await set(ref(rtdb,`roompw/${rid}`),{host:UID,pw});return 1},
+ has:async rid=>(await get(ref(rtdb,`roomok/${rid}/${UID}`))).exists(),
+ enter:async(rid,pw)=>{try{await set(ref(rtdb,`roomok/${rid}/${UID}`),pw);return true}catch(e){if(/permission/i.test((e&&e.code||'')+(e&&e.message||'')))return false;throw e}},
+ grant:(rid,uid,pw)=>set(ref(rtdb,`roomok/${rid}/${uid}`),pw),
+ drop:async rid=>{await remove(ref(rtdb,`roomok/${rid}`));await remove(ref(rtdb,`roompw/${rid}`))}};
 let lobby=null;
 window.__fbUse=async n=>{await ready;
  if(n==='db')return db;

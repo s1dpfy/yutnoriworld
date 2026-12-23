@@ -34,20 +34,20 @@
     },
     "pres": {
       "$chan": {
-        ".read": "auth != null",
+        ".read": "auth != null && (!$chan.beginsWith('g-') || !root.child('roompw').child($chan.replace('g-','')).exists() || root.child('roompw').child($chan.replace('g-','')).child('host').val() === auth.uid || root.child('roomok').child($chan.replace('g-','')).child(auth.uid).val() === root.child('roompw').child($chan.replace('g-','')).child('pw').val())",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid"
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!$chan.beginsWith('g-') || !root.child('roompw').child($chan.replace('g-','')).exists() || root.child('roompw').child($chan.replace('g-','')).child('host').val() === auth.uid || root.child('roomok').child($chan.replace('g-','')).child(auth.uid).val() === root.child('roompw').child($chan.replace('g-','')).child('pw').val()))"
         }
       }
     },
     "msg": {
       "$chan": {
-        ".read": "auth != null",
+        ".read": "auth != null && (!$chan.beginsWith('g-') || !root.child('roompw').child($chan.replace('g-','')).exists() || root.child('roompw').child($chan.replace('g-','')).child('host').val() === auth.uid || root.child('roomok').child($chan.replace('g-','')).child(auth.uid).val() === root.child('roompw').child($chan.replace('g-','')).child('pw').val())",
         ".indexOn": [
           "t"
         ],
         "$id": {
-          ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (!newData.exists() && (data.child('by').val() === auth.uid || data.child('t').val() < now - 120000)))",
+          ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid && (!$chan.beginsWith('g-') || !root.child('roompw').child($chan.replace('g-','')).exists() || root.child('roompw').child($chan.replace('g-','')).child('host').val() === auth.uid || root.child('roomok').child($chan.replace('g-','')).child(auth.uid).val() === root.child('roompw').child($chan.replace('g-','')).child('pw').val())) || (!newData.exists() && (data.child('by').val() === auth.uid || data.child('t').val() < now - 120000)))",
           ".validate": "!newData.exists() || (newData.child('d').isString() && newData.child('d').val().length <= 4200 && newData.child('topic').isString())"
         }
       }
@@ -56,6 +56,21 @@
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "roompw": {
+      "$rid": {
+        ".write": "auth != null && (data.exists() ? data.child('host').val() === auth.uid : (newData.child('host').val() === auth.uid && (!root.child('rooms').child($rid).exists() || root.child('rooms').child($rid).child('host').val() === auth.uid)))",
+        ".validate": "newData.child('host').val() === auth.uid && newData.child('pw').isString() && newData.child('pw').val().length >= 4 && newData.child('pw').val().length <= 12"
+      }
+    },
+    "roomok": {
+      "$rid": {
+        ".write": "auth != null && root.child('roompw').child($rid).child('host').val() === auth.uid",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && root.child('roompw').child($rid).exists() && newData.val() === root.child('roompw').child($rid).child('pw').val()"
+        }
       }
     }
   }

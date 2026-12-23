@@ -284,6 +284,18 @@ dialog th{background:#c99a4a40}
 .watch #wbadge{display:block;padding:4px 24px 6px;color:#4a2a06;text-shadow:0 1px 0 #fff2c0;background:url(img/ui/plate.webp) 0/100% 100%}
 .watch :is(#throw,.topt label:nth-child(-n+2),.tube~.trow,.tube~.tube){display:none}
 .watch .topt{margin-top:10px}
+/* 비공개 방 */
+.rm.lk>i{color:transparent;text-shadow:none}
+.rm.lk>i::after{content:"";position:absolute;left:5px;top:2px;width:30px;height:36px;background:url(img/ui/lock.webp) 0/100%}
+#wpw{padding:4px 28px 6px;color:#4a2a06;text-shadow:0 1px 0 #fff2c0;background:url(img/ui/plate.webp) 0/100% 100%;white-space:nowrap}
+/* 소셜: 수첩에 붙인 견출지 */
+#stabs{display:flex;gap:3px;height:26px;margin-right:-14px;border-bottom:1px solid #a98a55;box-sizing:border-box}
+#stabs button,#stabs button:active:not(:disabled){border:1px solid #b79a62;border-image:none;border-bottom:0;border-radius:6px 6px 0 0;padding:0 11px;margin:3px 0 0;height:22px;line-height:21px;font-size:12px;color:#6d5532;background:linear-gradient(#eadcb4,#d9c794);text-shadow:0 1px 0 #fff8}
+#stabs button.on,#stabs button.on:active:not(:disabled){margin-top:1px;height:25px;font-weight:bold;color:#7d150b;background:linear-gradient(#fffbe9,#f8f1da);box-shadow:0 -1px 2px #5a340e40}
+#friends,#reqs{height:156px;overflow-y:auto}
+.nb .list .st{float:right;font-size:12px}.nb .list .nm{font-weight:bold}
+.nb #reqs .hd{font-size:12px;color:#7d150b;font-weight:bold}
+#fmsg{font-size:12px;color:#0a6a22;height:26px;overflow:hidden;white-space:nowrap;letter-spacing:-.5px}#fmsg.er{color:#b3170c}
 /* 규칙 탭 */
 #tab-rule .rp{grid-template-columns:1fr 310px;gap:6px 40px;padding:4px 24px 20px;margin:0}
 #tab-rule .rp>div:first-child{grid-row:1/3}
@@ -365,9 +377,12 @@ html.xmas{background:#1a5535}
  </div>
  <div>
   <div id="hopae"><div id="meb"></div></div>
-  <div class="nb"><h3>친구 <button id="inboxb">메시지함<span class="badge" id="ibn"></span></button></h3>
+  <div class="nb"><h3>소셜 <button id="inboxb">메시지함<span class="badge" id="ibn"></span></button></h3>
+   <div id="stabs"><button data-s="fr" class="on">친구 목록<span id="frn"></span></button><button data-s="rq">요청<span class="badge" id="rqn"></span></button></div>
    <ul class="list" id="friends"></ul>
-   <p class="ad"><input id="fq" placeholder="닉네임"><button id="fadd">친구 요청</button></p>
+   <ul class="list" id="reqs" hidden></ul>
+   <form class="ad" id="ff"><input id="fq" maxlength="10" autocomplete="off" placeholder="닉네임으로 찾기" aria-label="닉네임으로 친구 찾기"><button id="fadd">친구 요청</button></form>
+   <ul class="list" id="fsg"></ul><p id="fmsg" aria-live="polite"></p>
   </div>
   <div id="jok"><h3>명예의 전당</h3><ul class="list" id="fame"></ul></div>
  </div>
@@ -404,7 +419,7 @@ html.xmas{background:#1a5535}
 
 <!-- ===== 대기실 ===== -->
 <div id="wait" hidden>
- <div class="gh"><h2>대기실: <span id="wtitle"></span></h2><span class="sp"><span class="wc"></span><span id="wmsg"></span> <button id="wjoin" class="gel" hidden>참가하기</button><button id="wstart" hidden>게임 시작</button> <button id="wleave">나가기</button></span></div>
+ <div class="gh"><h2>대기실: <span id="wtitle"></span></h2><b id="wpw" hidden></b><span class="sp"><span class="wc"></span><span id="wmsg"></span> <button id="wjoin" class="gel" hidden>참가하기</button><button id="wstart" hidden>게임 시작</button> <button id="wleave">나가기</button></span></div>
  <div class="wg"><div>
   <div id="floor"><table class="seats"><tbody id="seats"></tbody></table></div>
   <div class="chat" data-c="room"><div class="bh">대기실 채팅</div><div class="cl" aria-live="polite"></div><form class="cf"><input maxlength="80" autocomplete="off" aria-label="채팅 입력"><button class="gel">전송</button></form></div>
@@ -1071,7 +1086,7 @@ function bc(topic,data){if(NET.on&&NET.host&&NET.room)NET.room.emit(topic,data).
 let syncT=0;
 function sync(){if(!NET.on||!NET.host||syncT)return;syncT=setTimeout(()=>{syncT=0;if(S&&NET.on)bc('state',{S});saveHost()},60)}
 const HOSTK='yut-host';
-function saveHost(){if(!NET.on||!NET.host||!W)return;try{localStorage.setItem(HOSTK,JSON.stringify({rid:W.rid,title:W.title,n:W.n,ai:W.ai,ban:[...W.ban],S:S&&!$('game').hidden?S:null,at:Date.now()}))}catch(e){}}
+function saveHost(){if(!NET.on||!NET.host||!W)return;try{localStorage.setItem(HOSTK,JSON.stringify({rid:W.rid,title:W.title,n:W.n,pw:W.pw,lock:W.lock,ai:W.ai,ban:[...W.ban],S:S&&!$('game').hidden?S:null,at:Date.now()}))}catch(e){}}
 let soloT=0;
 function saveSolo(){if(!WEB||soloT)return;soloT=setTimeout(()=>{soloT=0;try{if(S&&!NET.on&&!$('game').hidden&&S.winner<0)localStorage.setItem('yut-solo',JSON.stringify({S,at:Date.now()}));else localStorage.removeItem('yut-solo')}catch(e){}},300)}
 function resumeGame(s){if(s.phase==='move'&&!s.pending.length)s.phase='idle';s.wait=null;startGame(null,s)}
@@ -1123,10 +1138,10 @@ async function connect(){
   ME.prof=ME.id&&PROFILES[ME.id]||null;ME.logged=!!ME.prof;renderHome();renderWait();
   if(ME.id&&!ME.prof&&!window.__askedSignup){window.__askedSignup=1;signup(false)}tryPending()},()=>{});
  db.collection('rooms').onSnapshot(s=>{ROOMS=s.docs.map(d=>({id:d.id,...d.data()}));roomsIn=true;window.__roomsIn=1;renderRooms();tryPending();tryRejoin()},()=>{});
- if(ME.id)db.doc('friends/'+ME.id).onSnapshot(s=>{FRIENDS=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];renderFriends();renderWait();syncReq()},()=>{});
- db.collection('requests').onSnapshot(s=>{REQ={};s.docs.forEach(d=>REQ[d.id]=d.data()||{});syncReq();renderFriends();renderInbox()},()=>{});
+ db.collection('friends').onSnapshot(s=>{FD={};s.docs.forEach(d=>FD[d.id]=d.data()||{});calcF()},()=>{});
+ db.collection('requests').onSnapshot(s=>{REQ={};s.docs.forEach(d=>REQ[d.id]=d.data()||{});calcF()},()=>{}); // 예전 방식으로 보낸 요청
  if(lobby){
-  lobby.onPeers(c=>{ONLINE=new Map();for(const p of c.peers){const u=p.by;if(u&&!p.isMe)ONLINE.set(u,p.presence?.at||'lobby')}renderFriends();renderWait()},()=>{});
+  lobby.onPeers(c=>{ONLINE=new Map();for(const p of c.peers){const u=p.by;if(u&&!p.isMe)ONLINE.set(u,p.presence?.at||'lobby')}calcF()},()=>{});
   lobby.on('invite',onInvite,()=>{});lobby.on('chat',m=>onChat('lobby',m),()=>{});
   lobby.presence({at:'lobby'}).catch(()=>{});
  }
@@ -1143,7 +1158,7 @@ function renderHome(){
  $('meb').innerHTML=ME.logged?`<div style="float:left;margin:3px 14px 24px 2px">${pc3(picOf({uid:ME.id,ch:ME.prof.ch}),56,'#e8b84a')}</div><b>${esc(ME.prof.nick)}</b><br>
    전적: ${r.g}전 ${r.w}승 ${r.l}패<br>승률: ${r.g?Math.round(r.w/r.g*100)+'%':'-'}<br>최고 점수: ${r.best}`
   :`<p style="margin:0">로그인하지 않았습니다.</p><p style="margin:6px 0 0">손님 전적: ${r.g}전 ${r.w}승 ${r.l}패</p>`;
- chPaint();renderRooms();renderFriends();renderFame();renderGB();renderInbox();tryRejoin();
+ chPaint();renderRooms();calcF();renderFame();renderGB();tryRejoin();
 }
 const IDRE=/^[a-z0-9_]{4,16}$/;
 function authWhy(e){const c=e&&e.code||'';return ({'auth/invalid-credential':'아이디 또는 비밀번호가 틀렸습니다.','auth/wrong-password':'아이디 또는 비밀번호가 틀렸습니다.','auth/user-not-found':'아이디 또는 비밀번호가 틀렸습니다.','auth/invalid-login-credentials':'아이디 또는 비밀번호가 틀렸습니다.',
@@ -1241,11 +1256,11 @@ async function reHost(h){
  try{
   const rid=h.rid;
   NET={on:true,host:true,rid,hostId:ME.id,room:null,since:Date.now()};
-  W={rid,title:h.title,n:h.n,seats:[{uid:ME.id,ch:ME.prof.ch}],ai:h.ai||[],ban:new Set(h.ban||[])};
+  W={rid,title:h.title,n:h.n,pw:h.pw||'',lock:h.lock||0,seats:[{uid:ME.id,ch:ME.prof.ch}],ai:h.ai||[],ban:new Set(h.ban||[])};
   NET.room=await enterNamed(rid);
   NET.room.presence({ch:ME.prof.ch}).catch(()=>{});
   const live=h.S&&Array.isArray(h.S.players)&&h.S.winner<0;
-  await db.doc('rooms/'+rid).set({title:W.title,host:ME.id,n:W.n,cnt:1,playing:!!live,at:Date.now()});
+  await db.doc('rooms/'+rid).set({title:W.title,host:ME.id,n:W.n,cnt:1,playing:!!live,lock:W.lock,at:Date.now()});
   startHB(rid);lobby.presence({at:rid}).catch(()=>{});setCur(rid);
   if(live){resumeGame(h.S);bc('state',{S})}else{show('wait');hostSeats()}
  }catch(e){leaveRoom(true)}
@@ -1257,71 +1272,84 @@ function renderRooms(){
  for(let k=0,m=Math.max(6,Math.min(list.length+list.length%2,40));k<m;k++){const r=list[k];
   if(!r){h+='<div class="rm empty"></div>';continue}
   const full=!r.playing&&r.cnt>=r.n;
-  h+=`<div class="rm"><i>${k+1}</i><b>${esc(r.title)}</b><span>방장 ${esc(nickOf(r.host))}</span><span>${r.cnt|0}/${r.n|0}명 ${r.playing?'게임 중':'대기 중'}</span><button data-r="${esc(r.id)}" ${r.playing?'data-w="1"':'class="gel"'} ${full?'disabled':''}>${r.playing?'관전':'입장'}</button></div>`}
+  h+=`<div class="rm${r.lock?' lk':''}"><i>${k+1}</i><b>${esc(r.title)}</b><span>방장 ${esc(nickOf(r.host))}</span><span>${r.cnt|0}/${r.n|0}명 ${r.playing?'게임 중':'대기 중'}${r.lock?', 비공개':''}</span><button data-r="${esc(r.id)}" ${r.playing?'data-w="1"':'class="gel"'} ${full?'disabled':''}>${r.playing?'관전':'입장'}</button></div>`}
  $('rooms').innerHTML=h;
  $('rooms').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>joinRoom(b.dataset.r,false,!!b.dataset.w));
 }
-let REQ={},INV=[],seenIn=0;
-const myReq=()=>{const r=REQ[ME.id]||{};return {to:{...(r.to||{})},no:{...(r.no||{})},ok:{...(r.ok||{})}}};
-async function putReq(r){REQ[ME.id]=r;try{await db.doc('requests/'+ME.id).set(r)}catch(e){}}
-function incoming(){if(!ME.logged)return[];const mine=REQ[ME.id]||{};
- return Object.entries(REQ).filter(([u,d])=>u!==ME.id&&d&&d.to&&d.to[ME.id]&&!FRIENDS.includes(u)&&!((mine.no||{})[u]>=d.to[ME.id])&&PROFILES[u]).map(([u,d])=>({u,at:+d.to[ME.id]}))}
-let syncing=false;
-async function syncReq(){ // 상대가 수락하면 내 친구 목록에도 넣는다
- if(!ME.logged||!db||syncing)return;const r=myReq();let add=[],ch=false;
- for(const t in r.to){const o=REQ[t]||{};
-  if((o.ok||{})[ME.id]>=r.to[t]){if(!FRIENDS.includes(t))add.push(t);delete r.to[t];ch=true}
-  else if((o.no||{})[ME.id]>=r.to[t]){delete r.to[t];ch=true}}
- if(!ch)return;syncing=true;
- try{if(add.length)await saveFriends([...FRIENDS,...add.filter(x=>!FRIENDS.includes(x))]);await putReq(r)}finally{syncing=false}
+/* ================= 소셜: 친구와 요청 =================
+   friends/{나} = {to:{상대:시각}, no:{상대:시각}}. 각자 자기 문서만 쓴다.
+   내 to 가 상대의 no 보다 나중이면 유효한 요청이고, 양쪽 요청이 다 유효하면 친구다.
+   그래서 한쪽이 삭제하면 양쪽에서 같이 사라지고, 다시 요청하면 상대가 새로 수락해야 한다. */
+let FD={},REQ={},INV=[],seenIn=0,INC=[],OUTG=[],SOC='fr';
+const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?+o[k]||0:0;
+function toAt(a,b){const d=FD[a]||{};return own(d.to,b)||(d.v?0:own(REQ[a]?.to,b)||(Array.isArray(d.ids)&&d.ids.includes(b)?1:0))} // 1: 예전 친구 목록에서 온 것
+function noAt(a,b){const d=FD[a]||{};return own(d.no,b)||(d.v?0:own(REQ[a]?.no,b))}
+const asked=(a,b)=>{const t=toAt(a,b);return t>noAt(b,a)?t:0};
+function rel(u){const a=asked(ME.id,u),b=asked(u,ME.id);return a&&b?'fr':b>1?'in':a>1?'out':''}
+function calcF(){
+ const ids=ME.logged?Object.keys(PROFILES).filter(u=>u!==ME.id&&PROFILES[u]?.nick):[],by=k=>ids.filter(u=>rel(u)===k);
+ const on=u=>ONLINE.has(u)?0:1;
+ FRIENDS=by('fr').sort((a,b)=>on(a)-on(b)||nickOf(a).localeCompare(nickOf(b)));INC=by('in').sort((a,b)=>toAt(b,ME.id)-toAt(a,ME.id));OUTG=by('out');
+ renderFriends();renderInbox();renderWait()}
+async function saveRel(u,to,no){ // to, no: 시각이면 적고 0이면 지우고 undefined면 그대로
+ const id=ME.id,ks=o=>Object.keys(o||{}),d=FD[id]||{},nx={v:2,to:{},no:{}};
+ for(const k of new Set([...ks(d.to),...(d.v?[]:[...ks(REQ[id]?.to),...(d.ids||[])])]))if(toAt(id,k))nx.to[k]=toAt(id,k);
+ for(const k of new Set([...ks(d.no),...(d.v?[]:ks(REQ[id]?.no))]))if(noAt(id,k))nx.no[k]=noAt(id,k);
+ if(to!==undefined){if(to)nx.to[u]=to;else delete nx.to[u]}
+ if(no!==undefined){if(no)nx.no[u]=no;else delete nx.no[u]}
+ try{await db.doc('friends/'+id).set(nx);FD[id]=nx;calcF();return true}catch(e){fmsg('저장하지 못했습니다. 잠시 후 다시 하세요.',1);return false}}
+let fmT=0;function fmsg(t,er){const e=$('fmsg');e.textContent=t;e.className=er?'er':'';clearTimeout(fmT);fmT=setTimeout(()=>e.textContent='',6000)}
+/* 기기 시계가 서로 달라도 순서가 뒤집히지 않게 상대 기록보다 늘 뒤로 적는다 */
+async function reqFriend(u){
+ if(!ME.logged)return fmsg('로그인 후 이용할 수 있습니다.',1);
+ const k=rel(u);if(u===ME.id)return fmsg('자신에게는 보낼 수 없습니다.',1);
+ if(k==='fr')return fmsg('이미 친구입니다.',1);if(k==='out')return fmsg('이미 요청을 보냈습니다.',1);
+ if(await saveRel(u,Math.max(Date.now(),noAt(u,ME.id)+1))){
+  if(rel(u)==='fr'){socTab('fr');fmsg(`${nickOf(u)}님과 친구가 됐습니다.`)}else{socTab('rq');fmsg(`${nickOf(u)}님에게 요청을 보냈습니다.`)}}}
+const refuse=u=>saveRel(u,0,Math.max(Date.now(),toAt(u,ME.id)+1));
+function delFriend(u){dialog('친구 삭제',`<p><b>${esc(nickOf(u))}</b>님을 친구에서 삭제하시겠습니까?<br>상대의 친구 목록에서도 같이 사라집니다.</p>`,[['삭제',async()=>{close();if(await refuse(u))fmsg('삭제했습니다.')}],['취소',close]])}
+function socTab(t){SOC=t;document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.s===t));$('friends').hidden=t!=='fr';$('reqs').hidden=t!=='rq'}
+document.querySelectorAll('#stabs button').forEach(b=>b.onclick=()=>socTab(b.dataset.s));
+const fpic=u=>PROFILES[u]?pc3(picOf({uid:u,ch:PROFILES[u].ch}),18,'#fff'):'';
+function renderFriends(){
+ const F=$('friends'),Q=$('reqs');$('frn').textContent=ME.logged&&FRIENDS.length?' '+FRIENDS.length:'';$('rqn').textContent=INC.length||'';
+ if(!ME.logged){F.innerHTML=Q.innerHTML='<li class="dim">로그인하면 목록이 나옵니다.</li>';suggest();return}
+ F.innerHTML=FRIENDS.map(u=>{const at=ONLINE.get(u),r=at&&at!=='lobby'?ROOMS.find(x=>x.id===at&&fresh(x)):null,full=r&&!r.playing&&r.cnt>=r.n;
+  return `<li><button data-x="${esc(u)}" title="친구 삭제" aria-label="${esc(nickOf(u))} 삭제">×</button>${r&&!full?`<button class="gel" data-go="${esc(r.id)}">${r.playing?'관전':'참가'}</button>`:`<span class="st ${at?'on':'off'}">${at?(at==='lobby'?'접속 중':'게임 방'):'오프라인'}</span>`}${fpic(u)} <span class="nm">${esc(nickOf(u))}</span></li>`}).join('')||'<li class="dim">등록된 친구가 없습니다.</li>';
+ Q.innerHTML=`<li class="hd">받은 요청</li>`+(INC.map(u=>`<li><button data-no="${esc(u)}">거절</button><button class="gel" data-ok="${esc(u)}">수락</button>${fpic(u)} <span class="nm">${esc(nickOf(u))}</span></li>`).join('')||'<li class="dim">없습니다.</li>')
+  +`<li class="hd">보낸 요청</li>`+(OUTG.map(u=>`<li><button data-c="${esc(u)}">취소</button>${fpic(u)} <span class="nm">${esc(nickOf(u))}</span></li>`).join('')||'<li class="dim">없습니다.</li>');
+ F.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>delFriend(b.dataset.x));
+ F.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const r=ROOMS.find(x=>x.id===b.dataset.go);joinRoom(b.dataset.go,false,!!r?.playing)});
+ Q.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>reqFriend(b.dataset.ok));
+ Q.querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{if(await refuse(b.dataset.no))fmsg('거절했습니다.')});
+ Q.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{if(await saveRel(b.dataset.c,0))fmsg('요청을 취소했습니다.')});
+ suggest();
 }
-function inboxCount(){return incoming().length+INV.filter(v=>!v.read).length}
-function renderInbox(){const n=inboxCount(),b=$('ibn');b.textContent=n?String(n):'';if(n>seenIn){b.classList.remove('new');void b.offsetWidth;b.classList.add('new');if(seenIn||n)playL&&playL('step')}seenIn=n}
+function suggest(){ // 닉네임을 치면 비슷한 사람을 보여 준다
+ const q=$('fq').value.trim().toLowerCase(),L=q&&ME.logged?Object.keys(PROFILES).filter(u=>u!==ME.id&&nickOf(u).toLowerCase().includes(q)).sort((a,b)=>nickOf(a).length-nickOf(b).length).slice(0,4):[];
+ const T={fr:'친구',out:'요청함'};
+ $('fsg').innerHTML=L.map(u=>{const k=rel(u);return `<li>${T[k]?`<span class="st">${T[k]}</span>`:`<button class="gel" type="button" data-a="${esc(u)}">${k==='in'?'수락':'요청'}</button>`}${fpic(u)} <span class="nm">${esc(nickOf(u))}</span></li>`}).join('')||(q&&ME.logged?'<li class="dim">그런 닉네임이 없습니다.</li>':'');
+ $('fsg').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{$('fq').value='';reqFriend(b.dataset.a)});
+}
+$('fq').oninput=suggest;
+$('ff').onsubmit=e=>{e.preventDefault();if(!ME.logged)return fmsg('로그인 후 이용할 수 있습니다.',1);
+ const q=$('fq').value.trim();if(!q)return $('fq').focus();
+ const hit=Object.keys(PROFILES).find(u=>nickOf(u).toLowerCase()===q.toLowerCase());
+ if(!hit)return fmsg('닉네임을 끝까지 정확히 쓰거나 목록에서 고르세요.',1);
+ $('fq').value='';reqFriend(hit)};
+/* 메시지함: 방 초대 */
+function renderInbox(){const v=INV.filter(v=>!v.read).length,n=v+INC.length;$('ibn').textContent=v||'';if(n>seenIn)playL&&playL('step');seenIn=n}
 function openInbox(){
  if(!ME.logged)return dialog('메시지함','<p>로그인 후 이용할 수 있습니다.</p>',[['닫기',close]]);
- const inc=incoming().sort((a,b)=>b.at-a.at),inv=INV.filter(v=>Date.now()-v.at<36e5);
- const out=Object.keys(myReq().to).filter(t=>PROFILES[t]);
- let h='<ul class="inb">';
- for(const x of inc)h+=`<li><button data-no="${esc(x.u)}">거절</button><button class="gel" data-ok="${esc(x.u)}">수락</button><b>${esc(nickOf(x.u))}</b>님의 친구 요청<br><small class="gt">${gbTime(x.at)}</small></li>`;
+ const inv=INV.filter(v=>Date.now()-v.at<36e5);let h='<ul class="inb">';
  for(const v of inv){const r=ROOMS.find(x=>x.id===v.rid),live=r&&fresh(r)&&!r.playing;
   h+=`<li>${live?`<button class="gel" data-go="${esc(v.rid)}">입장</button>`:''}<b>${esc(nickOf(v.from))}</b>님이 "${esc(v.title)}" 방에 초대했습니다.${live?'':' <small>(닫힌 방)</small>'}<br><small class="gt">${gbTime(v.at)}</small></li>`}
- if(!inc.length&&!inv.length)h+='<li class="dim">새 메시지가 없습니다.</li>';
- h+='</ul>';
- if(out.length)h+=`<p class="dim">보낸 친구 요청: ${out.map(t=>esc(nickOf(t))).join(', ')} (수락을 기다리는 중)</p>`;
+ if(!inv.length)h+='<li class="dim">받은 방 초대가 없습니다.</li>';
  INV.forEach(v=>v.read=true);renderInbox();
- dialog('메시지함',h,[['닫기',close]]);
- $('dc').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>acceptReq(b.dataset.ok));
- $('dc').querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{const r=myReq();r.no[b.dataset.no]=Date.now();await putReq(r);openInbox()});
+ dialog('메시지함',h+'</ul>',[['닫기',close]]);
  $('dc').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{close();joinRoom(b.dataset.go)});
 }
-async function acceptReq(u){const r=myReq();r.ok[u]=Date.now();delete r.to[u];delete r.no[u];
- if(!FRIENDS.includes(u))await saveFriends([...FRIENDS,u]);await putReq(r);renderInbox();
- dialog('메시지함',`<p><b>${esc(nickOf(u))}</b>님과 친구가 됐습니다.</p>`,[['메시지함',openInbox],['닫기',close]])}
 $('inboxb').onclick=openInbox;
-function renderFriends(){
- const ul=$('friends');
- if(!ME.logged){ul.innerHTML='<li class="dim">로그인하면 목록이 나옵니다.</li>';return}
- const out=Object.keys(myReq().to).filter(t=>PROFILES[t]&&!FRIENDS.includes(t));
- const pend=out.map(t=>`<li class="dim"><button data-c="${esc(t)}">취소</button>${esc(nickOf(t))} <small>(요청 보냄)</small></li>`).join('');
- if(!FRIENDS.length){ul.innerHTML=pend||'<li class="dim">등록된 친구가 없습니다.</li>';ul.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>cancelReq(b.dataset.c));return}
- ul.innerHTML=FRIENDS.map(id=>{const on=ONLINE.has(id);return `<li><button data-x="${esc(id)}">삭제</button>${PROFILES[id]?pc3(picOf({uid:id,ch:PROFILES[id].ch}),18,'#fff'):''} ${esc(nickOf(id))} <span class="${on?'on':'off'}">${on?(ONLINE.get(id)==='lobby'?'접속 중':'게임 방'):'오프라인'}</span></li>`}).join('')+pend;
- ul.querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>saveFriends(FRIENDS.filter(x=>x!==b.dataset.x)));
- ul.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>cancelReq(b.dataset.c));
-}
-async function saveFriends(ids){try{await db.doc('friends/'+ME.id).set({ids});FRIENDS=ids;renderFriends()}catch(e){dialog('친구','<p>저장하지 못했습니다.</p>',[['닫기',close]])}}
-$('fadd').onclick=()=>{
- if(!ME.logged)return dialog('친구 추가','<p>로그인 후 이용할 수 있습니다.</p>',[['닫기',close]]);
- const q=$('fq').value.trim();if(!q)return;
- const hit=Object.entries(PROFILES).find(([id,p])=>p.nick===q&&id!==ME.id);
- if(!hit)return dialog('친구 추가',`<p>"${esc(q)}" 닉네임이 없습니다.</p>`,[['닫기',close]]);
- const u=hit[0];
- if(FRIENDS.includes(u))return dialog('친구 추가','<p>이미 등록된 친구입니다.</p>',[['닫기',close]]);
- $('fq').value='';
- if(((REQ[u]||{}).to||{})[ME.id])return acceptReq(u); // 상대가 먼저 요청했으면 바로 친구
- const r=myReq();r.to[u]=Date.now();delete r.ok[u];putReq(r).then(()=>{renderFriends();
-  dialog('친구 요청',`<p><b>${esc(nickOf(u))}</b>님에게 친구 요청을 보냈습니다.</p>`,[['확인',close]])});
-};
-async function cancelReq(t){const r=myReq();delete r.to[t];await putReq(r);renderFriends()}
 $('qb').onclick=()=>{qText=$('q').value.trim();renderRooms()};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('qb').click()};
 document.querySelectorAll('#nav [data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;if(t==='rooms'||t==='gbx'){setTab(t);$('mtabs').scrollIntoView({behavior:'smooth',block:'start'})}else $(t+'-box').scrollIntoView({behavior:'smooth',block:'center'})});
@@ -1366,8 +1394,30 @@ function makeRoom(){
  if(!ME.logged)return dialog('방 만들기','<p>로그인 후 방을 만들 수 있습니다.</p>',[['로그인',doLogin],['닫기',close]]);
  if(!lobby)return dialog('방 만들기','<p>지금은 방을 만들 수 없습니다.</p>',[['닫기',close]]);
  dialog('방 만들기',`<p>방 제목: <input id="rt" maxlength="20" value="${esc(ME.prof.nick)}의 윷놀이 방"></p>
-  <p>인원: <select id="rn"><option>2</option><option>3</option><option selected>4</option></select></p><p class="dim">빈 자리는 대기실에서 컴퓨터로 채울 수 있습니다.</p>`,
-  [['만들기',()=>{const t=$('rt').value.trim()||'윷놀이 방';hostRoom(t,+$('rn').value)}],['취소',close]]);
+  <p>인원: <select id="rn"><option>2</option><option>3</option><option selected>4</option></select></p>
+  <p><label><input type="checkbox" id="rlk"> 비공개 방</label> <span id="rpwl" hidden>비밀번호: <input id="rpw" maxlength="12" size="12" autocomplete="off" placeholder="4~12자"></span></p>
+  <p class="dim">빈 자리는 대기실에서 컴퓨터로 채울 수 있습니다.</p><p id="rerr" class="err"></p>`,
+  [['만들기',()=>{const t=$('rt').value.trim()||'윷놀이 방',pw=$('rlk').checked?$('rpw').value.trim():'';
+   if($('rlk').checked&&pw.length<4){$('rerr').textContent='비밀번호는 4~12자로 정하세요.';return $('rpw').focus()}
+   hostRoom(t,+$('rn').value,pw)}],['취소',close]]);
+ $('rlk').onchange=()=>{$('rpwl').hidden=!$('rlk').checked;$('rerr').textContent='';if($('rlk').checked)$('rpw').focus()};
+}
+/* 비공개 방 잠금. 웹사이트에서는 fb.js가 서버 규칙으로 막고, 여기 것은 서버 규칙을 쓸 수 없을 때만 쓴다 */
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const okRooms=new Set();
+const LOCK=()=>window.__fbLock||{
+ set:async(rid,pw)=>sha(rid+pw),
+ has:async rid=>okRooms.has(rid)||sessionStorage.getItem('yut-ok')===rid,
+ enter:async(rid,pw)=>{const k=ROOMS.find(x=>x.id===rid)?.lock===await sha(rid+pw);if(k){okRooms.add(rid);sessionStorage.setItem('yut-ok',rid)}return k},
+ grant:async()=>{},drop:async()=>{}};
+function askPw(rid,go){
+ const r=ROOMS.find(x=>x.id===rid);let busyPw=false;
+ const ok=async()=>{const v=$('jpw').value.trim();if(!v||busyPw)return;busyPw=true;$('jerr').textContent='확인하는 중';
+  let k=false,er=false;try{k=await LOCK().enter(rid,v)}catch(e){er=true}
+  busyPw=false;if(!$('jpw'))return;if(k){close();return go()}
+  $('jerr').textContent=er?'서버에 연결되지 않습니다. 잠시 후 다시 하세요.':'비밀번호가 틀렸습니다.';$('jpw').select()};
+ dialog('비공개 방',`<p>"<b>${esc(r?.title||'')}</b>" 방은 비밀번호가 있어야 들어갈 수 있습니다.</p><p>비밀번호: <input id="jpw" type="password" maxlength="12" autocomplete="off"></p><p id="jerr" class="err"></p>`,[['입장',ok],['취소',close]]);
+ $('jpw').focus();$('jpw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
 }
 
 /* ----- 대기실 ----- */
@@ -1384,15 +1434,16 @@ async function enterNamed(rid){
  r.onPeers(onRoomPeers,()=>{});
  return r;
 }
-async function hostRoom(title,n){
+async function hostRoom(title,n,pw){
  close();ac();
  const rid=Math.random().toString(36).slice(2,8);
  try{
   NET={on:true,host:true,rid,hostId:ME.id,room:null,since:Date.now()};
-  W={rid,title,n,seats:[{uid:ME.id,ch:ME.prof.ch}],ai:[],ban:new Set()};
+  W={rid,title,n,pw:pw||'',lock:0,seats:[{uid:ME.id,ch:ME.prof.ch}],ai:[],ban:new Set()};
+  if(pw)W.lock=await LOCK().set(rid,pw);
   NET.room=await enterNamed(rid);
   NET.room.presence({ch:ME.prof.ch}).catch(()=>{});
-  await db.doc('rooms/'+rid).set({title,host:ME.id,n,cnt:1,playing:false,at:Date.now()});
+  await db.doc('rooms/'+rid).set({title,host:ME.id,n,cnt:1,playing:false,lock:W.lock,at:Date.now()});
   startHB(rid);
   lobby.presence({at:rid}).catch(()=>{});
   setCur(rid);show('wait');hostSeats();
@@ -1404,6 +1455,8 @@ async function joinRoom(rid,re,w){
  if(!ME.logged)return dialog('입장','<p>로그인 후 입장할 수 있습니다.</p>',[['로그인',doLogin],['닫기',close]]);
  const r=ROOMS.find(x=>x.id===rid);if(!r||!lobby)return;
  if(r.playing&&!re&&!w)return dialog('입장','<p>이미 게임 중인 방입니다. 관전할 수 있습니다.</p>',[['관전',()=>joinRoom(rid,false,true)],['닫기',close]]);
+ if(r.lock){let ok=false;try{ok=await LOCK().has(rid)}catch(e){}if(!ok)return askPw(rid,()=>joinRoom(rid,re,w))}
+ if(NET.on)return;
  close();ac();
  try{
   NET={on:true,host:false,rid,hostId:r.host,room:null,seenHost:false,watch:!!w};
@@ -1452,13 +1505,14 @@ function hostSeats(){
 }
 function renderWait(){
  if(!W||$('wait').hidden)return;
- $('wtitle').textContent=W.title;$('rlink').value=location.origin+'/room/'+W.rid;
+ $('wtitle').textContent=W.title;$('rlink').value=location.origin+'/room/'+W.rid;$('wpw').hidden=!W.pw;$('wpw').textContent=W.pw?'비밀번호 '+W.pw:'';
  let h='';for(let i=0;i<W.n;i++){const s=W.seats[i];
   const H=NET.host;
   if(s&&s.ai)h+=`<tr><td>${i+1}P</td><td>${pc3(SPR[s.ch],48,FC[i])}</td><td><b>${esc(CHN[s.ch])}</b> (컴퓨터)<br>${H?`난이도 <select data-lv="${s.k}"><option value="easy" ${s.lv==='easy'?'selected':''}>쉬움</option><option value="hard" ${s.lv!=='easy'?'selected':''}>어려움</option></select> <button data-rmai="${s.k}">추방</button>`:'난이도: '+(LVN[s.lv]||'어려움')}</td></tr>`;
-  else if(s)h+=`<tr><td>${i+1}P</td><td>${pc3(picOf(s),48,FC[i])}</td><td><b>${esc(nickOf(s.uid))}</b>${s.uid===NET.hostId?' (방장)':''}${s.uid===ME.id?' (나)':''}${H&&s.uid!==ME.id?` <button data-kick="${esc(s.uid)}">추방</button>`:''}</td></tr>`;
+  else if(s)h+=`<tr><td>${i+1}P</td><td>${pc3(picOf(s),48,FC[i])}</td><td><b>${esc(nickOf(s.uid))}</b>${s.uid===NET.hostId?' (방장)':''}${s.uid===ME.id?' (나)':''}${H&&s.uid!==ME.id?` <button data-kick="${esc(s.uid)}">추방</button>`:''}${s.uid!==ME.id&&ME.logged&&['','in'].includes(rel(s.uid))?` <button data-fr="${esc(s.uid)}">${rel(s.uid)?'친구 수락':'친구 요청'}</button>`:rel(s.uid)==='out'?' <small>(요청 보냄)</small>':''}</td></tr>`;
   else h+=`<tr><td>${i+1}P</td><td></td><td class="dim">빈 자리<br>${H?'<button data-addai="easy">쉬운 컴퓨터</button> <button data-addai="hard">어려운 컴퓨터</button>':''}</td></tr>`}
  $('seats').innerHTML=h;
+ $('seats').querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>reqFriend(b.dataset.fr));
  if(NET.host){
   $('seats').querySelectorAll('[data-addai]').forEach(b=>b.onclick=()=>{if(W.seats.length<W.n){W.ai.push({lv:b.dataset.addai});hostSeats()}});
   $('seats').querySelectorAll('[data-rmai]').forEach(b=>b.onclick=()=>{W.ai.splice(+b.dataset.rmai,1);hostSeats()});
@@ -1471,7 +1525,7 @@ function renderWait(){
  if(NET.host)$('wmsg').textContent=`친구 ${humans()-1}명, 컴퓨터 ${W.seats.length-humans()}명`;
  const inRoom=new Set(W.seats.map(s=>s.uid));
  $('wfriends').innerHTML=FRIENDS.length?FRIENDS.map(id=>{const on=ONLINE.has(id);return `<li>${esc(nickOf(id))} <span class="${on?'on':'off'}">${on?'접속 중':'오프라인'}</span> ${inRoom.has(id)?'(입장함)':on?`<button data-i="${esc(id)}">초대</button>`:''}</li>`}).join(''):'<li class="dim">등록된 친구가 없습니다.</li>';
- $('wfriends').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{lobby.emit('invite',{to:b.dataset.i,rid:W.rid}).then(()=>{b.textContent='보냄';b.disabled=true}).catch(()=>{b.textContent='못 보냄'})});
+ $('wfriends').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{(W.lock&&NET.host?LOCK().grant(W.rid,b.dataset.i,W.pw):Promise.resolve()).then(()=>lobby.emit('invite',{to:b.dataset.i,rid:W.rid})).then(()=>{b.textContent='보냄';b.disabled=true}).catch(()=>{b.textContent='못 보냄'})});
 }
 function onInvite(m){
  const d=m.data||{};if(!ME.logged||d.to!==ME.id||!m.by)return;
@@ -1488,7 +1542,7 @@ $('wstart').onclick=()=>{
  startGame(seats);bc('state',{S});
 };
 function leaveRoom(quiet){
- if(NET.on&&NET.host){bc('bye',{});if(W)db?.doc('rooms/'+W.rid).delete().catch(()=>{})}
+ if(NET.on&&NET.host){bc('bye',{});if(W){db?.doc('rooms/'+W.rid).delete().catch(()=>{});if(W.lock)LOCK().drop(W.rid).catch(()=>{})}}
  if(W&&W.hb)clearInterval(W.hb);
  setCur(null);try{localStorage.removeItem(HOSTK);localStorage.removeItem('yut-solo')}catch(e){}if(NET.graceT)clearTimeout(NET.graceT);const r=NET.room;NET={on:false,host:true};W=null;gid++;stopTimerL();clearSel();
  r?.leave().catch(()=>{});lobby?.presence({at:'lobby'}).catch(()=>{});
