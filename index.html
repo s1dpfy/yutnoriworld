@@ -7,6 +7,7 @@
 <title>윷놀이 월드</title>
 <meta name="claude:search" content="윷놀이 월드. 친구를 방에 초대해 같이 두거나 컴퓨터와 연습하는 온라인 윷놀이. 방 목록, 친구, 메시지함, 방명록이 있는 고정폭 게임 사이트이고, 한지 말판 옆 멍석에 윷가락 네 개를 직접 세기를 맞춰 던진다. Korean Yut Nori (Yunnori) board game with rooms, friends and computer opponents.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%23222' stroke-width='1.5'%3E%3Cpath d='M3 6Q16 3 29 6V14Q16 17 3 14Z' fill='%23dba95c'/%3E%3Cpath d='M3 19Q16 16 29 19V27Q16 30 3 27Z' fill='%238c5226'/%3E%3C/g%3E%3Cpath d='M8 7l5 6m0-6l-5 6M19 7l5 6m0-6l-5 6' stroke='%236b2c10' stroke-width='2'/%3E%3C/svg%3E">
+<script>(()=>{let t;try{t=localStorage.getItem('yut-theme')}catch(e){}document.documentElement.classList.add(['base','jp','mod'].includes(t)?t:'xmas')})()</script>
 <style>
 @font-face{font-family:"WebGulim";src:url(fonts/gulim.woff2) format("woff2");font-display:swap}
 *{font-family:"굴림",Gulim,"WebGulim","굴림체",GulimChe,"돋움",Dotum,sans-serif}
@@ -342,6 +343,106 @@ html.xmas{background:#1a5535}
 .xmas #players .pl::before{left:-3px;right:-3px;top:-12px;height:20px}
 .xmas #rooms .rm:not(.empty)::after{left:-1px;right:6px;top:-7px;height:22px}
 .xmas #board::after{left:-24px;right:-24px;top:-34px}
+/* 테마 고르기 */
+#tab-theme{grid-template-columns:1fr 1fr;gap:18px;margin:0;padding:18px}
+.thm,.thm:active:not(:disabled){position:relative;display:block;text-align:left;padding:7px 7px 10px;border:1px solid #b79a62;border-image:none;background:#fffaf0;box-shadow:0 2px 4px #5a340e66;color:#2c1808}
+.thm img{display:block;width:100%;height:auto;margin-bottom:8px}
+.thm b{font-size:15px;margin:0 8px 0 3px}.thm span{color:#6d5532;font-size:12px}
+.thm i{float:right;font-style:normal;font-weight:bold;color:#b3170c;margin-right:3px}
+.thm.on{outline:3px solid #b3170c}
+/* 일본 테마 */
+html.jp{background:#e9e0c8}
+.jp body{background-image:url(img/ui/j_wall.webp)}
+.jp body:is([data-v=game],[data-v=wait]){background-image:url(img/ui/j_tatami.webp)}
+.jp #roof{background-image:url(img/ui/j_roof.webp)}
+.jp #gam{left:-172px;top:116px;width:163px;height:380px;background-image:url(img/ui/j_sakura.webp)}
+.jp #lampl{background-image:url(img/ui/j_lamp.webp)}
+.jp #logo{background-image:url(img/ui/j_sign.webp)}
+.jp :is(#nav,.gh){background-image:url(img/ui/j_beam.webp)}
+.jp :is(#nav,.gh)::after{content:"";position:absolute;left:30px;right:30px;top:47px;height:42px;background:url(img/ui/j_noren.webp) 50% 0/240px 42px repeat-x;pointer-events:none}
+.jp #nav button,.jp .gh h2{text-shadow:0 -1px 0 #4a1206,0 1px 0 #f0b0a066}
+.jp #nav #mtabs button.on{text-shadow:0 1px 0 #fff2c0}.jp #nav #menu li button{text-shadow:none}
+.jp .wc{text-shadow:0 -1px 0 #4a1206}
+.jp #solo,.jp #solo:active:not(:disabled){margin-top:42px;background-image:url(img/ui/j_banner.webp)}
+.jp #main{margin-top:44px}.jp .wg,.jp #rules .rp{margin-top:42px}
+.jp #jok{border-image-source:url(img/ui/j_scroll.webp)}
+.jp button.gel{border-image-source:url(img/ui/j_b0.webp);text-shadow:0 -1px 0 #141c44}
+.jp button.gel:active:not(:disabled){border-image-source:url(img/ui/j_b1.webp)}
+.jp :is(#menu,.box,.rp){border-image-source:url(img/ui/j_fr.webp)}
+.jp #roombox{background-image:url(img/ui/j_wave.webp)}
+.jp .rm.empty{background-image:url(img/ui/j_slot.webp)!important}
+.jp #board::before{background-image:url(img/ui/j_board.webp)}
+.jp :is(#acct,#cnt,#ft){color:#3b2408;text-shadow:0 0 3px #fff,0 0 3px #fff;font-weight:bold}
+/* 모던 테마: 그림을 쓰지 않는 평평한 화면 */
+html.mod,.mod body,.mod body:is([data-v=game],[data-v=wait]){background:#eef1f5}
+.mod body{color:#1f2733}
+.mod :is(#roof,#gam,#lampl){display:none}
+.mod #home{padding-top:12px}
+.mod #hd{height:74px}
+.mod #logo{background:none;top:16px;left:12px;height:40px;font-size:28px;line-height:40px;color:#1f2733}.mod #logo::before{content:"윷놀이 월드"}
+.mod #srch,.mod #acct{top:18px}.mod #cnt{top:52px;color:#66707f;text-shadow:none}.mod #acct{color:#1f2733;text-shadow:none}
+.mod button:not([id=santa]),.mod button:not([id=santa]):active:not(:disabled){border:1px solid #cfd6e0;border-image:none;border-radius:8px;background:#fff;color:#1f2733;text-shadow:none;padding:5px 12px 6px}
+.mod button:hover:not(:disabled){filter:brightness(.97)}
+.mod button.gel,.mod button.gel:active:not(:disabled),.mod :is(#mkroom,#wstart,#throw),.mod :is(#mkroom,#wstart,#throw):active:not(:disabled){background:#2457d6;border-color:#2457d6;color:#fff}
+.mod button:focus-visible,.mod input:focus-visible{outline:2px solid #2457d6}
+.mod input:not([type=checkbox],[type=radio],[type=file]),.mod select{background:#fff;border:1px solid #cfd6e0;border-radius:8px;box-shadow:none;color:#1f2733;padding:6px 10px}
+.mod :is(#nav,.gh){height:52px;padding:0 20px;background:#fff;border:1px solid #dde2ea;border-radius:12px;color:#1f2733}
+.mod #nav button,.mod #nav button:active:not(:disabled){border:0;background:none;color:#66707f;text-shadow:none;padding:8px 16px}
+.mod #nav #mtabs button.on,.mod #nav #mtabs button.on:active:not(:disabled){background:#e8eefc;color:#2457d6;padding:8px 16px;text-shadow:none}
+.mod #nav button:hover{color:#1f2733}
+.mod .gh h2{color:#1f2733;text-shadow:none}.mod .wc{color:#66707f;text-shadow:none}
+.mod :is(#menu,.box,.chat,.rp,#roombox,#floor,#tfs,#trough,#hopae,#jok,.nb,.slip,.pl){background:#fff;border:1px solid #dde2ea;border-image:none;border-radius:12px;box-shadow:none;filter:none;color:#1f2733;text-shadow:none}
+.mod #menu{padding:8px}.mod :is(.box,.chat){padding:14px 16px}.mod .rp{padding:18px 28px 28px}.mod #tab-theme{padding:20px}
+.mod :is(.bh,#wpw,#wbadge,.watch #wbadge){border:0;border-image:none;background:none;color:#1f2733;text-shadow:none;padding:0 0 6px}
+.mod :is(#wpw,#wbadge){padding:4px 12px 5px;background:#e8eefc;color:#2457d6;border-radius:14px}
+.mod :is(.rp h3,#jok h3,.nb #reqs .hd,#res,#banner h1){color:#1f2733;text-shadow:none}
+.mod :is(.dim,.cl .s,.gt,.list .d,.thm span,.off,.nb #friends .dim){color:#66707f}
+.mod #solo,.mod #solo:active:not(:disabled){display:flex;align-items:center;justify-content:space-between;height:84px;margin-top:14px;padding:0 28px;box-sizing:border-box;background:#1f2733;border:0;border-radius:12px;box-shadow:none;color:#fff;font-size:19px;font-weight:bold}
+.mod #solo::before{content:"혼자 왔으면 컴퓨터랑 한 판"}.mod #solo::after{content:"연습 게임";font-size:15px;padding:9px 20px 11px;border-radius:8px;background:#2457d6}
+.mod .cl{background:#f6f8fb;box-shadow:none;border-radius:8px}
+.mod #roombox{padding:18px}.mod #roombox #rooms{gap:12px}.mod :is(#qinfo,#note){color:#66707f;text-shadow:none}
+.mod .rm,.mod .rm:nth-child(n){background:#fff!important;border:1px solid #dde2ea;border-radius:10px;color:#1f2733;text-shadow:none;padding:12px 110px 0 72px}
+.mod .rm.empty{background:#f6f8fb!important;border-style:dashed}
+.mod .rm>i{left:16px;top:21px;color:#2457d6;background:#e8eefc;border-radius:10px;text-shadow:none}.mod .rm.lk>i{color:transparent;background:none}
+.mod .rm span{color:#66707f}.mod .rm button{right:16px;top:25px}
+.mod #hopae{padding:18px;min-height:122px}.mod #jok{padding:18px;min-height:200px}
+.mod .nb{padding:16px;margin-right:0}.mod #jok .list li{border-color:#dde2ea}
+.mod #stabs{margin-right:0;border-color:#dde2ea}
+.mod #stabs button,.mod #stabs button:active:not(:disabled){border:0;border-radius:0;background:none;color:#66707f;padding:0 11px;box-shadow:none}
+.mod #stabs button.on,.mod #stabs button.on:active:not(:disabled){color:#2457d6;background:none;box-shadow:inset 0 -2px 0 #2457d6}
+.mod .nb .list button{padding:1px 7px;border-radius:6px}.mod .nb h3 button{padding:3px 9px}
+.mod .badge,.mod .new{color:#fff;background:#d8344a}.mod .new{padding:0 4px;border-radius:4px}
+.mod .gbl li{border-color:#e6eaf0}
+.mod #ft{color:#66707f}
+.mod .pc3::after{display:none}.mod .pc3{box-shadow:0 0 0 2px #fff,0 0 0 3px #cfd6e0}
+.mod .pc3.r0{box-shadow:0 0 0 3px #d8344a}.mod .pc3.r1{box-shadow:0 0 0 3px #2457d6}.mod .pc3.r2{box-shadow:0 0 0 3px #1f9254}.mod .pc3.r3{box-shadow:0 0 0 3px #e08a1a}.mod .pc3.rg{box-shadow:0 0 0 3px #e8eefc}
+.mod .seats td{text-shadow:none}.mod .seats tr{border:1px solid #e6eaf0;border-radius:10px}.mod .seats td:nth-child(1){left:10px;top:8px;background:#1f2733;box-shadow:none;z-index:2}
+.mod .seats tr:nth-child(n) td:nth-child(2){background:none;padding:0 0 0 10px}.mod .seats .dim{color:#66707f}
+.mod #turn{background:#f6f8fb;box-shadow:none;border-radius:8px;color:#1f2733}
+.mod .pl{padding-bottom:9px;overflow:hidden}.mod .pl .lt{background:var(--pc);border-radius:0;text-shadow:none}
+.mod .pl .bulb{background:#fff;opacity:.3;border-radius:50%;width:10px;height:10px;right:12px;top:9px}.mod .pl.turn .bulb{background:#fff;opacity:1;box-shadow:0 0 0 3px #fff6}
+.mod .pl td{background:none;color:#66707f;text-shadow:none}.mod .pl td .pc3{margin-top:0}
+.mod .pl .stp{color:#66707f;border-color:#cfd6e0}.mod .pl .stp.ok{color:#d8344a;border-color:#d8344a;transform:none}
+.mod #board::before{background-image:url(img/ui/m_board.webp);filter:none}
+.mod .tk .cnt{background:#1f2733;color:#fff;border:0}.mod .tk.sel .pc3{box-shadow:0 0 0 7px #ffd84a}
+.mod .dest{border-color:#2457d6;background:#2457d633;box-shadow:none}.mod .dest .lb{background:#2457d6;border-radius:6px;box-shadow:none}.mod .pdot{background:#2457d6;box-shadow:none}.mod .tk .ar{color:#2457d6}
+.mod #trough{height:56px;padding:0 18px}.mod #tray,.mod #tray:active:not(:disabled){border:0;background:none;color:#1f2733;text-shadow:none}.mod #trough small{color:#66707f}
+.mod #tray .pc3{margin:0 10px 0 0}.mod .pl .who{padding-top:9px}.mod .pl .bt{padding-top:7px}.mod #lc{height:770px;gap:8px}
+.mod .slip{transform:none!important;margin:0 0 14px;padding:14px 16px}.mod .slip::before{display:none}
+.mod #tfs{padding:12px 20px 14px}.mod #cv{filter:none}.mod .trow small{color:#66707f}
+.mod .tube{height:12px;padding:0;margin:0 0 8px;border-radius:6px;overflow:hidden}.mod .tube::after{display:none}
+.mod :is(#timer,#gauge){height:12px;background:#e6eaf0}
+.mod #timer::-webkit-progress-bar{background:#e6eaf0;height:12px}.mod #gauge::-webkit-meter-bar{background:#e6eaf0;height:12px}.mod #gauge::-webkit-meter-inner-element{height:12px}.mod #timer::-webkit-progress-value{background:#2457d6}
+.mod #throw,.mod #throw:active:not(:disabled){width:100%;height:50px;margin:10px 0;padding:0}
+.mod .topt input{background:#cfd6e0;border-radius:11px}.mod .topt input:checked{background:#2457d6}
+.mod .topt input::before{content:"";display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#fff}.mod .topt input:checked::before{margin-left:19px}
+.mod #banner{background:#fff;border:1px solid #dde2ea;border-image:none;border-radius:14px;filter:drop-shadow(0 8px 20px #1f273340)}
+.mod dialog{background:#fff;border:0;border-image:none;border-radius:14px;color:#1f2733;filter:none;box-shadow:0 16px 50px #1f273359}
+.mod dialog::backdrop{background:#1f273380}
+.mod dialog #dt{background:none;color:#1f2733;text-shadow:none;font-size:16px;padding:18px 20px 2px}.mod #dc{padding:8px 20px 18px}
+.mod :is(dialog td,dialog th){border-color:#dde2ea}.mod dialog th{background:#f6f8fb}
+.mod button.thm,.mod button.thm:active:not(:disabled){padding:8px 8px 12px;box-shadow:none}.mod .thm img{border-radius:5px}.mod .thm.on{outline-color:#2457d6}.mod .thm i{color:#2457d6}
+.mod .sb{background:#fff;border-color:#cfd6e0;color:#1f2733;box-shadow:0 3px 10px #1f273326}.mod .sb::before{background:#fff;border-color:#cfd6e0}
 </style>
 </head>
 <body>
@@ -357,10 +458,9 @@ html.xmas{background:#1a5535}
  <div id="acct"></div>
  <div id="cnt">오늘 <b id="ctd">0</b>명 &nbsp;전체 <b id="ctt">0</b>명</div>
 </div>
-<div id="nav"><div id="mtabs"><button data-t="rooms" class="on">로비</button><button data-t="gbx">방명록</button><button data-t="rule">게임 규칙</button></div><div id="menuw"><ul id="menu" hidden>
+<div id="nav"><div id="mtabs"><button data-t="rooms" class="on">로비</button><button data-t="gbx">방명록</button><button data-t="rule">게임 규칙</button><button data-t="theme">테마 바꾸기</button></div><div id="menuw"><ul id="menu" hidden>
    <li><button data-m="sound" id="sndm">소리 끄기</button></li>
    <li><button data-m="bgm" id="bgmm">배경음 끄기</button></li>
-   <li id="xoff" hidden><button data-m="xmas">크리스마스 테마 끄기</button></li>
    <li><button data-m="rec">나의 전적</button></li>
   </ul><button id="hamb">설정</button></div></div>
 <!-- 배너 자리 1180×100: 광고가 생기면 이 그림을 바꾸면 됨 -->
@@ -377,6 +477,7 @@ html.xmas{background:#1a5535}
    </div>
   </div>
   <div id="tab-rule" hidden></div>
+  <div id="tab-theme" class="rp" hidden></div>
   <div id="tab-gbx" hidden>
   <div class="box" id="gbx-box"><div class="bh">방명록 <small id="gbcnt" style="font-weight:normal"></small></div><div class="bb">
    <p><input id="gbt" maxlength="60" style="width:76%" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."> <button id="gbb" class="gel">등록</button></p>
@@ -1379,7 +1480,7 @@ function renderGB(){
   :'<li class="dim">글이 없습니다.</li>';
  document.querySelectorAll('.gbl [data-gx]').forEach(b=>b.onclick=()=>db.doc('guestbook/'+ME.id).delete().catch(()=>{}));
 }
-function setTab(t){TAB=t;if(t==='rule')$('tab-rule').append(document.querySelector('.rp'));$('tab-rule').hidden=t!=='rule';setURL(t==='rule'?'/rules':'/');document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tab-rooms').hidden=t!=='rooms';$('tab-gbx').hidden=t!=='gbx';fit();santaHide()}
+function setTab(t){TAB=t;if(t==='rule')$('tab-rule').append(document.querySelector('.rp:not(#tab-theme)'));$('tab-rule').hidden=t!=='rule';$('tab-theme').hidden=t!=='theme';setURL(t==='rule'?'/rules':'/');document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tab-rooms').hidden=t!=='rooms';$('tab-gbx').hidden=t!=='gbx';fit();santaHide()}
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 async function gbPost(el){
  const t=el.value.trim().slice(0,60);if(!t)return;
@@ -1391,7 +1492,7 @@ $('gbt').onkeydown=e=>{if(e.key==='Enter')$('gbb').click()};
 $('gbf').onsubmit=e=>{e.preventDefault();gbPost($('gbt2'))};
 $('hamb').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
 addEventListener('click',()=>$('menu').hidden=true);
-$('menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(m==='xmas'){$('menu').hidden=true;return xmas(false)}
+$('menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;
  if(m==='sound'){$('snd').checked=!$('snd').checked;$('snd').onchange({target:$('snd')})}if(m==='bgm')setBgm(!bgmOn);
  if(m==='rec'){const r=myRec();dialog('나의 전적',`<table><tr><th>판 수</th><th>승</th><th>패</th><th>승률</th><th>최고 점수</th></tr><tr><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td>${r.g?Math.round(r.w/r.g*100)+'%':'-'}</td><td>${r.best}</td></tr></table>`,[['닫기',close]])}};
 $('solo').onclick=()=>dialog('컴퓨터와 연습',`<p>인원:
@@ -1587,7 +1688,7 @@ let rlPush=false;
 const rulesOn=()=>wrap.classList.contains('rl');
 function rulesView(on){wrap.classList.toggle('rl',on);if(!on)rlPush=false;fit();if(on)scrollTo(0,0)}
 function rules(){if(rulesOn())return;if(!$('home').hidden)return setTab('rule');
- $('rules').append(document.querySelector('.rp'));santaHide();
+ $('rules').append(document.querySelector('.rp:not(#tab-theme)'));santaHide();
  if(WEB)try{history.pushState({rl:1},'',location.href);rlPush=true}catch(e){}
  rulesView(true)}
 $('rback').onclick=()=>{if(rlPush)history.back();else rulesView(false)};
@@ -1604,8 +1705,14 @@ $('help').onclick=rules;
 
 /* ================= 크리스마스 이스터에그 ================= */
 /* 산타가 판과 판 사이에서 10초 동안 고개를 내민다. 누르면 테마가 바뀐다 */
-const XK='yut-xmas',XIMG=['wall','cloth','beam','fr','b0','b1','slot','roof','board','sign','garland','snow','tree','banner','scroll'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let xOn=false,xBusy=false,snowRaf=0;
+const TK='yut-theme',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* 테마: 이름, 설명, 미리 받을 그림. 처음 온 사람은 크리스마스 */
+const THEMES={
+ xmas:['크리스마스','초록 나무 벽에 트리와 쌓인 눈',['x_wall','x_cloth','x_beam','x_fr','x_b0','x_b1','x_slot','x_roof','x_board','x_sign','x_garland','x_snow','x_tree','x_banner','x_scroll']],
+ base:['기본','파란 나무 벽과 겨울 기와',['wall','cloth','beam','fr_blue','b_blue0','slot','roof','board','sign','gam','lamp','banner','scroll']],
+ jp:['일본','장지문과 다다미, 벚꽃',['j_wall','j_tatami','j_wave','j_beam','j_fr','j_b0','j_b1','j_slot','j_roof','j_board','j_sign','j_noren','j_sakura','j_lamp','j_banner','j_scroll']],
+ mod:['모던','장식을 뺀 깔끔한 흰 화면',['m_board']]};
+let THEME=Object.keys(THEMES).find(k=>document.documentElement.classList.contains(k))||'xmas',xBusy=false,snowRaf=0;
 function santaSpots(){
  const v=document.body.dataset.v,L=[];
  if(v==='home'){L.push([$('solo'),620,2]);
@@ -1616,35 +1723,40 @@ function santaSpots(){
 function santaHide(){const b=$('santa');clearTimeout(santaT);b.hidden=true;b.className='';santaT=setTimeout(santaShow,santaSeen?20000+Math.random()*15000:6000)}
 var santaSeen=false,santaT=setTimeout(santaShow,7000);
 function santaShow(){
- clearTimeout(santaT);if(xOn)return;
+ clearTimeout(santaT);if(THEME==='xmas')return;
  if(document.hidden||$('dlg').open||rulesOn()||charging||throwing||xBusy){santaT=setTimeout(santaShow,2500);return}
  const L=santaSpots(),[e,dx,dy]=L[Math.floor(Math.random()*L.length)],a=e.getBoundingClientRect(),w=wrap.getBoundingClientRect(),k=w.width/1200,b=$('santa');
  b.style.left=(a.left-w.left)/k+dx+'px';b.style.top=(a.top-w.top)/k-78+dy+'px';b.hidden=false;b.offsetWidth;b.className='up';santaSeen=true;
  santaT=setTimeout(()=>{b.className='';santaT=setTimeout(santaHide,400)},10000)}
-$('santa').onclick=()=>{const q=$('santa').getBoundingClientRect();xmas(true,q.left+q.width/2,q.top+q.height/2)};
-function xSet(on){xOn=on;document.documentElement.classList.toggle('xmas',on);$('xoff').hidden=!on;santaHide();fit();snowfall(on);try{on?localStorage.setItem(XK,'1'):localStorage.removeItem(XK)}catch(e){}}
-async function xmas(on,x=innerWidth/2,y=0){
- if(xBusy||xOn===on)return;xBusy=true;
+$('santa').onclick=()=>{const q=$('santa').getBoundingClientRect();setTheme('xmas',q.left+q.width/2,q.top+q.height/2)};
+function putTheme(t){THEME=t;const c=document.documentElement.classList;c.remove(...Object.keys(THEMES));c.add(t);santaHide();fit();falling(t);renderThemes();try{localStorage.setItem(TK,t)}catch(e){}}
+function renderThemes(){
+ $('tab-theme').innerHTML=Object.entries(THEMES).map(([k,[n,d]])=>`<button class="thm${k===THEME?' on':''}" data-k="${k}" aria-pressed="${k===THEME}"><img src="img/ui/t_${k}.webp" alt="" width="380" height="238"><b>${n}</b><span>${d}</span><i>${k===THEME?'사용 중':''}</i></button>`).join('');
+ $('tab-theme').querySelectorAll('.thm').forEach(b=>b.onclick=e=>{const q=b.getBoundingClientRect();setTheme(b.dataset.k,e.clientX||q.left+q.width/2,e.clientY||q.top+q.height/2)})}
+async function setTheme(on,x=innerWidth/2,y=0){
+ if(xBusy||THEME===on)return;xBusy=true;
  try{
   // 그림을 다 받은 뒤에 바꿔야 중간에 빈 칸이 보이지 않는다
-  if(on)await Promise.race([Promise.all(XIMG.map(n=>{const i=new Image();i.src='img/ui/x_'+n+'.webp';return i.decode().catch(()=>{})})),sleep(4000)]);
-  if(calm||!document.startViewTransition)xSet(on);
-  else{const t=document.startViewTransition(()=>xSet(on));await t.ready;
+  await Promise.race([Promise.all(THEMES[on][2].map(n=>{const i=new Image();i.src='img/ui/'+n+'.webp';return i.decode().catch(()=>{})})),sleep(4000)]);
+  if(calm||!document.startViewTransition)putTheme(on);
+  else{const t=document.startViewTransition(()=>putTheme(on));await t.ready;
    const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
    document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:1100,easing:'cubic-bezier(.5,0,.3,1)',pseudoElement:'::view-transition-new(root)'});
    await t.finished}
- }catch(e){if(xOn!==on)xSet(on)}
+ }catch(e){if(THEME!==on)putTheme(on)}
  xBusy=false}
-function snowfall(on){
- const c=$('snowc');cancelAnimationFrame(snowRaf);c.hidden=!on||calm;if(c.hidden)return;
- const x=c.getContext('2d'),F=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.6,p:Math.random()*6.3}));let t0=performance.now();
+function falling(t){ // 크리스마스는 눈, 일본은 벚꽃잎
+ const c=$('snowc'),pet=t==='jp';cancelAnimationFrame(snowRaf);c.hidden=!(t==='xmas'||pet)||calm;if(c.hidden)return;
+ const x=c.getContext('2d'),F=Array.from({length:pet?26:60},()=>({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.6,p:Math.random()*6.3}));let t0=performance.now();
  const step=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
-  x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';
+  x.clearRect(0,0,c.width,c.height);x.fillStyle=pet?'#f7b3c8':'#fff';
   for(const f of F){f.y+=dt*(18+f.r*16)/c.height;f.p+=dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}
-   x.globalAlpha=.45+f.r*.13;x.beginPath();x.arc(f.x*c.width+Math.sin(f.p)*14,f.y*c.height,f.r,0,6.3);x.fill()}
+   const X=f.x*c.width+Math.sin(f.p)*(pet?34:14),Y=f.y*c.height;x.beginPath();
+   if(pet){x.globalAlpha=.9;x.ellipse(X,Y,3+f.r*1.3,1.2+f.r*.9*Math.abs(Math.cos(f.p*1.4)),f.p,0,6.3)}else{x.globalAlpha=.45+f.r*.13;x.arc(X,Y,f.r,0,6.3)}
+   x.fill()}
   snowRaf=requestAnimationFrame(step)};
  snowRaf=requestAnimationFrame(step)}
-try{if(localStorage.getItem(XK))xSet(true)}catch(e){}
+falling(THEME);renderThemes();
 
 /* 혼자 하던 판은 새 버전이 올라와도 이어가기 */
 const hot=window.claude?.hot;
