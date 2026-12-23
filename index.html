@@ -61,7 +61,7 @@ input[type=radio]{box-shadow:none}
 #nav #menu li button:hover{background:#c99a4a4d}
 
 /* 멍석 배너 1180×100 */
-#bans{display:grid;grid-template-columns:585px 585px;column-gap:10px;padding-left:10px}#bans[hidden]{display:none}#bans #solo{grid-column:1/3}
+#bans{padding-left:10px}
 #solo,#solo:active:not(:disabled){display:block;width:1180px;height:100px;margin:10px 10px 6px;padding:0;border:0;border-image:none;background:url(img/ui/banner.webp) 0/100%;box-shadow:0 5px 8px #000c2499}
 
 .cols{display:grid;grid-template-columns:908px 252px;gap:20px;padding:10px}
@@ -346,7 +346,7 @@ html.xmas{background:#1a5535}
 .xmas #board::after{left:-24px;right:-24px;top:-34px}
 /* 로비 배너 단추 */
 #bans .ban,#bans .ban:active:not(:disabled){position:relative;margin-left:0;margin-right:0}
-#bans :is(#mkb,#gob),#bans :is(#mkb,#gob):active:not(:disabled){width:585px;height:100px;margin:9px 0 6px;padding:0;border:0;border-image:none;background:url(img/ui/ban_mk.webp) 0/100% 100%;box-shadow:0 5px 8px #000c2499}
+#bans :is(#mkb,#gob),#bans :is(#mkb,#gob):active:not(:disabled){display:block;width:1180px;height:100px;margin:9px 0 6px;padding:0;border:0;border-image:none;background:url(img/ui/ban_mk.webp) 0/100% 100%;box-shadow:0 5px 8px #000c2499}
 #bans #gob,#bans #gob:active:not(:disabled){background-image:url(img/ui/ban_go.webp)}
 #bans .ban:hover{filter:brightness(1.07)}#bans .ban:active{top:1px}
 #bans .ban:focus-visible{outline:3px solid #ffe27a}
@@ -412,7 +412,7 @@ html.mod,.mod body,.mod body:is([data-v=game],[data-v=wait]){background:#eef1f5}
 .mod :is(#wpw,#wbadge){padding:4px 12px 5px;background:#e8eefc;color:#2457d6;border-radius:14px}
 .mod :is(.rp h3,#jok h3,.nb #reqs .hd,#res,#banner h1){color:#1f2733;text-shadow:none}
 .mod :is(.dim,.cl .s,.gt,.list .d,.thm span,.off,.nb #friends .dim){color:#66707f}
-.mod #bans :is(#solo,#mkb,#gob),.mod #bans :is(#solo,#mkb,#gob):active:not(:disabled){width:auto;display:flex;align-items:center;justify-content:space-between;height:84px;margin:14px 0 0;padding:0 28px;box-sizing:border-box;background:#fff;border:1px solid #dde2ea;border-radius:12px;box-shadow:none;color:#1f2733;font-size:17px;font-weight:bold}
+.mod #bans :is(#solo,#mkb,#gob),.mod #bans :is(#solo,#mkb,#gob):active:not(:disabled){width:1180px;display:flex;align-items:center;justify-content:space-between;height:84px;margin:14px 0 0;padding:0 28px;box-sizing:border-box;background:#fff;border:1px solid #dde2ea;border-radius:12px;box-shadow:none;color:#1f2733;font-size:17px;font-weight:bold}
 .mod #bans #solo.ban,.mod #bans #solo.ban:active:not(:disabled){background:#1f2733;border:0;color:#fff;font-size:19px}
 .mod .ban::before{content:"혼자 왔으면 컴퓨터랑 한 판"}.mod .ban::after{content:"연습 게임";font-size:15px;padding:9px 20px 11px;border-radius:8px;background:#2457d6;color:#fff}
 .mod #mkb::before{content:"친구랑 같이 한 판"}.mod #mkb::after{content:"방 만들기"}.mod #gob::before{content:"열린 방에 들어가기"}.mod #gob::after{content:"방 참여하기"}
