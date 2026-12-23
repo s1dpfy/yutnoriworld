@@ -782,29 +782,12 @@ function myWait(t){return !!(S&&S.wait&&S.wait.t===t&&S.winner<0&&local(S.wait.i
 function setNeedle(v){gaugeV=v;$('gauge').value=Math.round(v*100);$('gv').textContent=Math.round(v*100)}
 function gaugeAt(ms){const ph=(ms/1300)%2;return ph<1?ph:2-ph}
 function rollSticks(){return [0,1,2,3].map(()=>Math.random()<.6)}
-/* Tab을 누른 채 던지면 무조건 윷 또는 모 */
-let tabHeld=false;
-addEventListener('keydown',e=>{if(e.key==='Tab'){tabHeld=true;if(!$('game').hidden&&!$('dlg').open&&!rulesOn())e.preventDefault()}},true);
-addEventListener('keyup',e=>{if(e.key==='Tab')tabHeld=false},true);
-addEventListener('blur',()=>tabHeld=false);
-/* Ctrl+키를 누르면 그 패가 나오게 자동으로 던진다: Q 도, W 개, E 걸, R 윷, T 모, B 빽도, X 낙 */
-let forceRes=null;
-const FORCE={KeyQ:1,KeyW:2,KeyE:3,KeyR:4,KeyT:5,KeyB:-1,KeyX:'nak'};
-addEventListener('keydown',e=>{if(!e.ctrlKey||e.altKey||e.metaKey||!(e.code in FORCE)||typing(e))return;
- if($('game').hidden||rulesOn()||$('dlg').open||!myWait('throw')||$('throw').disabled)return;
- e.preventDefault();e.stopPropagation();if(e.repeat||charging)return;
- forceRes=FORCE[e.code];startCharge();setTimeout(release,350+Math.random()*300)},true);
 function valueOf(f){const c=f.filter(Boolean).length;if(c===0)return 5;if(c===1)return f[0]?-1:1;return c}
 const rank=v=>v<0?0:v;
 async function throwSticks(power,safe){
  throwing=true;render();
  let nak=-1,f=rollSticks();
- if(forceRes!==null){const r=forceRes;forceRes=null;
-  if(r==='nak'){nak=Math.floor(Math.random()*4)}
-  else{const m={'-1':[1,0,0,0],1:[0,1,0,0],2:[1,1,0,0],3:[1,1,1,0],4:[1,1,1,1],5:[0,0,0,0]}[r].map(Boolean);
-   const d1=1+Math.floor(Math.random()*3);f=r===-1?m:(r===1?[0,1,2,3].map(i=>i===d1):m.sort(()=>Math.random()-.5))}}
- else if(tabHeld){const v=Math.random()<.5;f=[v,v,v,v]}
- else if(nak<0&&power>=.9&&!safe&&Math.random()<.5)nak=Math.floor(Math.random()*4);
+ if(power>=.9&&!safe&&Math.random()<.5)nak=Math.floor(Math.random()*4);
  else if(power>=.65&&power<.85){const g=rollSticks();if(rank(valueOf(g))>rank(valueOf(f)))f=g}
  bc('fx',{anim:[f,power,nak]});
  await animateThrow(f,power,nak);
