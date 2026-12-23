@@ -284,6 +284,45 @@ dialog th{background:#c99a4a40}
 .watch #wbadge{display:block;padding:4px 24px 6px;color:#4a2a06;text-shadow:0 1px 0 #fff2c0;background:url(img/ui/plate.webp) 0/100% 100%}
 .watch :is(#throw,.topt label:nth-child(-n+2),.tube~.trow,.tube~.tube){display:none}
 .watch .topt{margin-top:10px}
+/* 규칙 탭 */
+#tab-rule .rp{grid-template-columns:1fr 310px;gap:6px 40px;padding:4px 24px 20px;margin:0}
+#tab-rule .rp>div:first-child{grid-row:1/3}
+/* 산타 */
+#santa,#santa:active:not(:disabled){position:absolute;z-index:6;width:78px;height:78px;padding:0;border:0;border-image:none;filter:none}
+.sc{position:absolute;inset:0;overflow:hidden}
+.sc i{position:absolute;inset:0;background:url(img/ui/x_santa.webp) 0/100%;transform:translateY(102%);transition:transform .35s ease-in}
+#santa.up .sc i{transform:none;transition:transform .5s cubic-bezier(.2,1.3,.5,1)}
+.sb{position:absolute;left:84px;top:14px;padding:6px 12px 7px;white-space:nowrap;font-weight:bold;color:#7d150b;text-shadow:none;background:url(img/ui/paper.webp);border:1px solid #8a5a2a;border-radius:9px;box-shadow:0 3px 5px #0007;visibility:hidden}
+.sb::before{content:"";position:absolute;left:-6px;top:11px;width:9px;height:9px;background:#f3ead2;border:solid #8a5a2a;border-width:0 0 1px 1px;transform:rotate(45deg)}
+#santa.up .sb{visibility:visible;transition:visibility 0s .4s}
+#snowc{position:fixed;left:0;top:0;width:100%;height:100%;z-index:50;pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* 크리스마스 테마 */
+html.xmas{background:#1a5535}
+.xmas body{background-image:url(img/ui/x_wall.webp)}
+.xmas body:is([data-v=game],[data-v=wait]){background-image:url(img/ui/x_cloth.webp)}
+.xmas #roof{background-image:url(img/ui/x_roof.webp)}
+.xmas #gam{left:-168px;top:128px;width:150px;height:345px;background-image:url(img/ui/x_tree.webp)}
+.xmas #logo{background-image:url(img/ui/x_sign.webp)}
+.xmas :is(#nav,.gh){background-image:url(img/ui/x_beam.webp)}
+.xmas :is(#nav,.gh)::after{content:"";position:absolute;left:30px;right:30px;top:35px;height:60px;background:url(img/ui/x_garland.webp) 50% 0/240px 60px repeat-x;pointer-events:none}
+.xmas #nav button,.xmas .gh h2{text-shadow:0 -1px 0 #4a0609,0 1px 0 #f0a0a066}
+.xmas #nav #mtabs button.on{text-shadow:0 1px 0 #fff2c0}.xmas #nav #menu li button{text-shadow:none}
+.xmas .wc{text-shadow:0 -1px 0 #4a0609}
+.xmas #solo,.xmas #solo:active:not(:disabled){margin-top:32px;background-image:url(img/ui/x_banner.webp)}.xmas #jok{border-image-source:url(img/ui/x_scroll.webp)}.xmas #main{margin-top:32px}.xmas .wg{margin-top:36px}.xmas #rules .rp{margin-top:32px}
+.xmas button.gel{border-image-source:url(img/ui/x_b0.webp);text-shadow:0 -1px 0 #06381a}
+.xmas button.gel:active:not(:disabled){border-image-source:url(img/ui/x_b1.webp)}
+.xmas :is(#menu,.box,.rp){border-image-source:url(img/ui/x_fr.webp)}
+.xmas .rm.empty{background-image:url(img/ui/x_slot.webp)!important}
+.xmas #board::before{background-image:url(img/ui/x_board.webp)}
+.xmas :is(#cnt,#ft){color:#e4f2e6}
+.xmas :is(#floor,#tfs,#trough,#solo,.rp){position:relative}
+.xmas :is(.chat,.box,.rp,#floor,#tfs,#trough,#solo,.pl)::before,.xmas :is(.rm:not(.empty),#board)::after{content:"";position:absolute;left:-15px;right:-15px;top:-26px;height:26px;border:0 solid transparent;border-image:url(img/ui/x_snow.webp) 0 40 fill/0 14px/0 round;pointer-events:none}
+.xmas #trough::before{left:-12px;right:-12px;top:-23px}
+.xmas #solo::before{left:-3px;right:-3px;top:-12px}
+.xmas #players .pl::before{left:-3px;right:-3px;top:-12px;height:20px}
+.xmas #rooms .rm:not(.empty)::after{left:-1px;right:6px;top:-7px;height:22px}
+.xmas #board::after{left:-24px;right:-24px;top:-34px}
 </style>
 </head>
 <body>
@@ -299,9 +338,10 @@ dialog th{background:#c99a4a40}
  <div id="acct"></div>
  <div id="cnt">오늘 <b id="ctd">0</b>명 &nbsp;전체 <b id="ctt">0</b>명</div>
 </div>
-<div id="nav"><div id="mtabs"><button data-t="rooms" class="on">로비</button><button data-t="gbx">방명록</button></div><button id="navrule">게임 규칙</button><div id="menuw"><ul id="menu" hidden>
+<div id="nav"><div id="mtabs"><button data-t="rooms" class="on">로비</button><button data-t="gbx">방명록</button><button data-t="rule">게임 규칙</button></div><div id="menuw"><ul id="menu" hidden>
    <li><button data-m="sound" id="sndm">소리 끄기</button></li>
    <li><button data-m="bgm" id="bgmm">배경음 끄기</button></li>
+   <li id="xoff" hidden><button data-m="xmas">크리스마스 테마 끄기</button></li>
    <li><button data-m="rec">나의 전적</button></li>
   </ul><button id="hamb">설정</button></div></div>
 <!-- 배너 자리 1180×100: 광고가 생기면 이 그림을 바꾸면 됨 -->
@@ -315,6 +355,7 @@ dialog th{background:#c99a4a40}
    <div id="mkbar"><button id="mkroom">방 만들기</button></div>
    <div class="chat"><div class="bh">방명록</div><ul class="cl gbl" id="gb2"></ul><form id="gbf"><input id="gbt2" maxlength="60" autocomplete="off" aria-label="방명록 쓰기" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."><button class="gel">등록</button></form></div>
   </div>
+  <div id="tab-rule" hidden></div>
   <div id="tab-gbx" hidden>
   <div class="box" id="gbx-box"><div class="bh">방명록 <small id="gbcnt" style="font-weight:normal"></small></div><div class="bb">
    <p><input id="gbt" maxlength="60" style="width:76%" placeholder="60자까지. 새로 쓰면 전에 쓴 글은 지워집니다."> <button id="gbb" class="gel">등록</button></p>
@@ -398,7 +439,9 @@ dialog th{background:#c99a4a40}
 </div>
 </div>
 
+<button id="santa" aria-label="산타" hidden><span class="sc"><i></i></span><span class="sb">10초동안 눌러보세요!</span></button>
 </div>
+<canvas id="snowc" hidden></canvas>
 <dialog id="dlg"><b id="dt"></b><hr><div id="dc"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.__fbP=new Promise(r=>window.__fbResolve=r);window.claude={use:async n=>{await window.__fbP;return window.__fbUse(n)}};</script>
@@ -416,7 +459,8 @@ function fit(){const sc=Math.min(1,(innerWidth-16)/1200);wrap.style.transform=sc
 const DPR=()=>Math.min(3,window.devicePixelRatio||1);
 function hi(c,w,h){const d=DPR();c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.scale(d,d);return x}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function show(v){document.body.dataset.v=v;document.body.classList.toggle('watch',!!(NET.on&&NET.watch));chPaint();wrap.classList.remove('rl');for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?'/':NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
+let TAB='rooms';
+function show(v){santaHide();document.body.dataset.v=v;document.body.classList.toggle('watch',!!(NET.on&&NET.watch));chPaint();wrap.classList.remove('rl');for(const k of ['home','wait','game'])$(k).hidden=k!==v;fit();setURL(v==='home'?(TAB==='rule'?'/rules':'/'):NET.on&&NET.rid?'/room/'+NET.rid:v==='game'?'/practice':'/')}
 
 /* ================= 캐릭터 (고해상도 그림) ================= */
 const CHN=['부엉이','정장 코알라','흰 고양이','얼굴 기관차','호킹 박사'];
@@ -1281,7 +1325,6 @@ async function cancelReq(t){const r=myReq();delete r.to[t];await putReq(r);rende
 $('qb').onclick=()=>{qText=$('q').value.trim();renderRooms()};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('qb').click()};
 document.querySelectorAll('#nav [data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;if(t==='rooms'||t==='gbx'){setTab(t);$('mtabs').scrollIntoView({behavior:'smooth',block:'start'})}else $(t+'-box').scrollIntoView({behavior:'smooth',block:'center'})});
-$('navrule').onclick=()=>rules();
 function lcd(id,n){$(id).textContent=Math.max(0,n|0).toLocaleString()}
 let GB=[];
 function renderFame(){
@@ -1299,7 +1342,7 @@ function renderGB(){
   :'<li class="dim">글이 없습니다.</li>';
  document.querySelectorAll('.gbl [data-gx]').forEach(b=>b.onclick=()=>db.doc('guestbook/'+ME.id).delete().catch(()=>{}));
 }
-function setTab(t){document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tab-rooms').hidden=t!=='rooms';$('tab-gbx').hidden=t!=='gbx'}
+function setTab(t){TAB=t;if(t==='rule')$('tab-rule').append(document.querySelector('.rp'));$('tab-rule').hidden=t!=='rule';setURL(t==='rule'?'/rules':'/');document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tab-rooms').hidden=t!=='rooms';$('tab-gbx').hidden=t!=='gbx';fit();santaHide()}
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 async function gbPost(el){
  const t=el.value.trim().slice(0,60);if(!t)return;
@@ -1311,7 +1354,7 @@ $('gbt').onkeydown=e=>{if(e.key==='Enter')$('gbb').click()};
 $('gbf').onsubmit=e=>{e.preventDefault();gbPost($('gbt2'))};
 $('hamb').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
 addEventListener('click',()=>$('menu').hidden=true);
-$('menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;
+$('menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;if(m==='xmas'){$('menu').hidden=true;return xmas(false)}
  if(m==='sound'){$('snd').checked=!$('snd').checked;$('snd').onchange({target:$('snd')})}if(m==='bgm')setBgm(!bgmOn);
  if(m==='rec'){const r=myRec();dialog('나의 전적',`<table><tr><th>판 수</th><th>승</th><th>패</th><th>승률</th><th>최고 점수</th></tr><tr><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td>${r.g?Math.round(r.w/r.g*100)+'%':'-'}</td><td>${r.best}</td></tr></table>`,[['닫기',close]])}};
 $('solo').onclick=()=>dialog('컴퓨터와 연습',`<p>인원:
@@ -1476,15 +1519,16 @@ function saveRec(){
  if(ME.logged&&db){ME.prof={...ME.prof,...r};db.doc('profiles/'+ME.id).update(r).catch(()=>{})}
  else try{localStorage.setItem('yut-record',JSON.stringify(r))}catch(e){}
 }
-/* 규칙은 한 페이지로 연다. 게임 중이면 뒤에서 게임은 그대로 진행된다 */
+/* 규칙: 로비에서는 탭, 게임 중에는 한 페이지로 연다. 게임은 뒤에서 그대로 진행된다 */
 let rlPush=false;
 const rulesOn=()=>wrap.classList.contains('rl');
 function rulesView(on){wrap.classList.toggle('rl',on);if(!on)rlPush=false;fit();if(on)scrollTo(0,0)}
-function rules(){if(rulesOn())return;
- if(WEB)try{history.pushState({rl:1},'',($('home').hidden?location.pathname:'/rules')+location.search);rlPush=true}catch(e){}
+function rules(){if(rulesOn())return;if(!$('home').hidden)return setTab('rule');
+ $('rules').append(document.querySelector('.rp'));santaHide();
+ if(WEB)try{history.pushState({rl:1},'',location.href);rlPush=true}catch(e){}
  rulesView(true)}
 $('rback').onclick=()=>{if(rlPush)history.back();else rulesView(false)};
-addEventListener('popstate',e=>rulesView(!!(e.state&&e.state.rl)));
+addEventListener('popstate',e=>rulesView(!!(e.state&&e.state.rl&&$('home').hidden)));
 function showEnd(){
  saveRec();
  const rows=S.players.map((p,i)=>({i,p})).sort((a,b)=>(b.i===S.winner)-(a.i===S.winner)||b.p.score-a.p.score);
@@ -1494,6 +1538,50 @@ function showEnd(){
   [...again,['메인으로',()=>{close();leaveRoom()}]],false);
 }
 $('help').onclick=rules;
+
+/* ================= 크리스마스 이스터에그 ================= */
+/* 산타가 판과 판 사이에서 10초 동안 고개를 내민다. 누르면 테마가 바뀐다 */
+const XK='yut-xmas',XIMG=['wall','cloth','beam','fr','b0','b1','slot','roof','board','sign','garland','snow','tree','banner','scroll'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let xOn=false,xBusy=false,snowRaf=0;
+function santaSpots(){
+ const v=document.body.dataset.v,L=[];
+ if(v==='home'){L.push([$('solo'),620,2]);
+  if(TAB==='rooms'){L.push([document.querySelector('#home .chat'),90,2]);const R=[...$('rooms').children];R.forEach((e,i)=>{if(i>1&&e.matches('.empty')&&R[i-2].matches('.empty'))L.push([e,80+i%2*180,6])})}}
+ else if(v==='wait')L.push([$('floor'),430,2],[document.querySelector('#wait .chat'),620,2]);
+ else L.push([$('board'),330,-20],[$('trough'),70,2]);
+ return L}
+function santaHide(){const b=$('santa');clearTimeout(santaT);b.hidden=true;b.className='';santaT=setTimeout(santaShow,santaSeen?20000+Math.random()*15000:6000)}
+var santaSeen=false,santaT=setTimeout(santaShow,7000);
+function santaShow(){
+ clearTimeout(santaT);if(xOn)return;
+ if(document.hidden||$('dlg').open||rulesOn()||charging||throwing||xBusy){santaT=setTimeout(santaShow,2500);return}
+ const L=santaSpots(),[e,dx,dy]=L[Math.floor(Math.random()*L.length)],a=e.getBoundingClientRect(),w=wrap.getBoundingClientRect(),k=w.width/1200,b=$('santa');
+ b.style.left=(a.left-w.left)/k+dx+'px';b.style.top=(a.top-w.top)/k-78+dy+'px';b.hidden=false;b.offsetWidth;b.className='up';santaSeen=true;
+ santaT=setTimeout(()=>{b.className='';santaT=setTimeout(santaHide,400)},10000)}
+$('santa').onclick=()=>{const q=$('santa').getBoundingClientRect();xmas(true,q.left+q.width/2,q.top+q.height/2)};
+function xSet(on){xOn=on;document.documentElement.classList.toggle('xmas',on);$('xoff').hidden=!on;santaHide();fit();snowfall(on);try{on?localStorage.setItem(XK,'1'):localStorage.removeItem(XK)}catch(e){}}
+async function xmas(on,x=innerWidth/2,y=0){
+ if(xBusy||xOn===on)return;xBusy=true;
+ try{
+  // 그림을 다 받은 뒤에 바꿔야 중간에 빈 칸이 보이지 않는다
+  if(on)await Promise.race([Promise.all(XIMG.map(n=>{const i=new Image();i.src='img/ui/x_'+n+'.webp';return i.decode().catch(()=>{})})),sleep(4000)]);
+  if(calm||!document.startViewTransition)xSet(on);
+  else{const t=document.startViewTransition(()=>xSet(on));await t.ready;
+   const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+   document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:1100,easing:'cubic-bezier(.5,0,.3,1)',pseudoElement:'::view-transition-new(root)'});
+   await t.finished}
+ }catch(e){if(xOn!==on)xSet(on)}
+ xBusy=false}
+function snowfall(on){
+ const c=$('snowc');cancelAnimationFrame(snowRaf);c.hidden=!on||calm;if(c.hidden)return;
+ const x=c.getContext('2d'),F=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.6,p:Math.random()*6.3}));let t0=performance.now();
+ const step=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';
+  for(const f of F){f.y+=dt*(18+f.r*16)/c.height;f.p+=dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}
+   x.globalAlpha=.45+f.r*.13;x.beginPath();x.arc(f.x*c.width+Math.sin(f.p)*14,f.y*c.height,f.r,0,6.3);x.fill()}
+  snowRaf=requestAnimationFrame(step)};
+ snowRaf=requestAnimationFrame(step)}
+try{if(localStorage.getItem(XK))xSet(true)}catch(e){}
 
 /* 혼자 하던 판은 새 버전이 올라와도 이어가기 */
 const hot=window.claude?.hot;
